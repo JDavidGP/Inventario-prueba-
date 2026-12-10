@@ -54,7 +54,7 @@ Capas: **UI → dominio → datos**, con MVVM y flujo unidireccional. Cada caja 
                      ┌────────────────────▼───────────────────┐
                      │ :core:model  ·  :core:validation        │  Kotlin puro
                      └─────────────────────────────────────────┘
-                     :core:ui (tema y componentes) lo usan los :feature
+                     :core:ui (tema, componentes, formatos y mensajes) lo usan los :feature
 ```
 
 | Módulo | Responsabilidad | Depende de | Android |
@@ -66,8 +66,9 @@ Capas: **UI → dominio → datos**, con MVVM y flujo unidireccional. Cada caja 
 | `:core:sync` | Descubrimiento, emparejamiento, transporte cifrado, protocolo (sección 6) | model, validation | Sí |
 | `:core:data` | Implementa los repositorios del dominio; única fuente de verdad; aplica movimientos recibidos | domain, database, sync, engine, validation | Sí |
 | `:core:domain` | Casos de uso (`RegisterProduct`, `RegisterMovement`, `SyncWithPeer`) e interfaces de repositorio | model, engine, validation | No |
-| `:core:ui` | Tema Material 3, componentes táctiles | — | Sí |
-| `:feature:catalog` | Alta, edición, búsqueda de productos | domain, ui | Sí |
+| `:core:ui` | Tema Material 3, componentes táctiles, formato de importes y cantidades, mensajes de error en español | domain | Sí |
+| `:feature:setup` | Configuración inicial del negocio y la tablet | domain, ui | Sí |
+| `:feature:catalog` | Productos (alta, edición, búsqueda, ficha, conteo físico), categorías y resumen del inventario | domain, ui | Sí |
 | `:feature:movements` | Entradas, salidas, ajustes, historial | domain, ui | Sí |
 | `:feature:sync` | Emparejar tablets y sincronizar | domain, ui | Sí |
 | `:app` | Ensambla todo | feature:* | Sí |
@@ -137,6 +138,7 @@ movement                                   -- se replica entre tablets
   occurred_at     INTEGER NOT NULL          -- fecha y hora local (epoch ms)
   prev_hash       TEXT NOT NULL             -- hash del movimiento anterior de la misma tablet
   hash            TEXT NOT NULL             -- SHA-256 de este movimiento (sección 7)
+  corrects_id     TEXT NULL UNIQUE          -- movimiento que corrige (motivo CORRECTION); v2
   user_id         TEXT NULL                 -- fase de usuarios
   UNIQUE (device_id, device_seq)
   CHECK (quantity <> 0)
@@ -153,8 +155,8 @@ sync_state                                 -- qué se ha recibido de cada tablet
   max_seq         INTEGER NOT NULL
   last_sync_at    INTEGER NOT NULL
 
-code_sequence                              -- contador local para generar códigos
-  prefix          TEXT PK
+code_sequence                              -- contadores locales: CODE:<prefijo>-<letra> y EAN:<letra>
+  prefix          TEXT PK                   -- clave del contador
   next_value      INTEGER NOT NULL
 
 app_setting
@@ -162,6 +164,8 @@ app_setting
 ```
 
 Cambio respecto a v0.1: se quitan `stock_after` y `current_stock` de los datos replicados, porque con varias tablets el orden de llegada de los movimientos varía; el saldo lo calcula el motor.
+
+**Implementación (Fase 1, esquema v2):** Room no permite declarar `CHECK`, así que las restricciones marcadas arriba se imponen con *triggers* SQLite (`DatabaseIntegrity`): reglas de tipo, motivo, signo, importes y longitud de hash al insertar un movimiento; movimientos imposibles de actualizar o borrar; precio y mínimo no negativos, unidad conocida y código interno inmutable en productos; prefijo de 3 letras e inmutable en categorías.
 
 ## 5. Motor de cálculo (`:core:engine`)
 
@@ -255,9 +259,10 @@ Errores tipados (`ValidationError.InvalidCheckDigit`, `.DuplicateCode`, …) en 
 
 ### 7.2 Integridad en la base
 
-- Restricciones SQL (`CHECK`, `UNIQUE`, `FOREIGN KEY`) como segunda barrera, aunque la app valide antes.
+- Restricciones SQL (`UNIQUE`, `FOREIGN KEY` y *triggers* que hacen de `CHECK`) como segunda barrera, aunque la app valide antes.
+- Los movimientos son **inmutables también en la base**: un *trigger* rechaza cualquier `UPDATE` o `DELETE`.
 - Todo cambio de stock en **una sola transacción** (movimiento + caché).
-- **Cadena de hashes por tablet:** cada movimiento guarda `hash = SHA-256(campos + prev_hash)`. Si alguien modifica o borra un movimiento directamente en la base, la cadena se rompe y la app lo detecta (verificación al abrir y al sincronizar).
+- **Cadena de hashes por tablet:** cada movimiento guarda `hash = SHA-256(campos + prev_hash)`. Si alguien modifica o borra un movimiento directamente en la base, la cadena se rompe y la app lo detecta (verificación al abrir y al sincronizar). Los campos se serializan como `longitud:valor;` para que una nota no pueda hacerse pasar por otro campo; el primer movimiento de cada tablet usa 64 ceros como `prev_hash`.
 
 ### 7.3 Datos que llegan (sincronización, importación, restauración)
 
