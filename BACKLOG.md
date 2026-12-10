@@ -1,6 +1,6 @@
 # Backlog
 
-> Última actualización: 2026-12-09 (v0.2: alcance simplificado). Fuente: documento de proyecto, indicaciones de David y [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+> Última actualización: 2026-12-10 (Fase 0: esqueleto modular, Room, CI y motor de cálculo). Fuente: documento de proyecto, indicaciones de David y [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 **Prioridad (MoSCoW):** **M** = imprescindible para cerrar la fase · **S** = debería · **C** = podría · **W** = no ahora.
 **Estado:** `Pendiente` · `En curso` · `Hecho`.
@@ -16,11 +16,11 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 
 | ID | Historia | Prioridad | Estado |
 |---|---|---|---|
-| E0-1 | Como desarrollador, quiero el proyecto Android creado (Kotlin, Compose, *version catalog*) para empezar a construir. | M | Pendiente |
-| E0-2 | Como desarrollador, quiero los módulos `:core:model`, `:core:validation`, `:core:engine`, `:core:database`, `:core:data`, `:core:domain`, `:core:ui` y `:app` con sus dependencias separadas. | M | Pendiente |
-| E0-3 | Como desarrollador, quiero que CI falle si un módulo rompe las reglas de dependencia (por ejemplo, `engine` importando Android). | M | Pendiente |
-| E0-4 | Como desarrollador, quiero CI en GitHub Actions (build, lint, pruebas) en cada *pull request*. | M | Pendiente |
-| E0-5 | Como desarrollador, quiero Room con esquema exportado y pruebas de migración desde el inicio. | M | Pendiente |
+| E0-1 | Como desarrollador, quiero el proyecto Android creado (Kotlin, Compose, *version catalog*) para empezar a construir. | M | Hecho |
+| E0-2 | Como desarrollador, quiero los módulos `:core:model`, `:core:validation`, `:core:engine`, `:core:database`, `:core:data`, `:core:domain`, `:core:ui` y `:app` con sus dependencias separadas. | M | Hecho |
+| E0-3 | Como desarrollador, quiero que CI falle si un módulo rompe las reglas de dependencia (por ejemplo, `engine` importando Android). | M | Hecho |
+| E0-4 | Como desarrollador, quiero CI en GitHub Actions (build, lint, pruebas) en cada *pull request*. | M | Hecho |
+| E0-5 | Como desarrollador, quiero Room con esquema exportado y pruebas de migración desde el inicio. (Hecho: esquema v1 exportado y prueba que lo compara con las entidades; las pruebas de migración se añaden con la versión 2.) | M | Hecho |
 | E0-6 | Como desarrollador, quiero una prueba técnica de NSD + Ktor entre dos tablets en la misma WLAN para confirmar D4. | S | Pendiente |
 
 ---
@@ -51,13 +51,13 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 
 | ID | Historia | Prioridad | Estado |
 |---|---|---|---|
-| E3-1 | Como desarrollador, quiero el cálculo de stock a partir de movimientos, completo e incremental, con pruebas. | M | Pendiente |
-| E3-2 | Como dueño, quiero que el costo de cada producto se calcule por costo promedio ponderado. | M | Pendiente |
-| E3-3 | Como dueño, quiero ver el valor del inventario a costo y a precio de venta, y el margen por producto. | M | Pendiente |
-| E3-4 | Como encargado, quiero ingresar un conteo físico y que el motor genere el ajuste por la diferencia. | M | Pendiente |
-| E3-5 | Como dueño, quiero ver qué productos están agotados o bajo su mínimo. | S | Pendiente |
-| E3-6 | Como desarrollador, quiero conversión entre unidades compatibles (kg↔g, lt↔ml). | S | Pendiente |
-| E3-7 | Como desarrollador, quiero pruebas de propiedades (por ejemplo, el orden de llegada de los movimientos no cambia el stock final). | S | Pendiente |
+| E3-1 | Como desarrollador, quiero el cálculo de stock a partir de movimientos, completo e incremental, con pruebas. | M | Hecho |
+| E3-2 | Como dueño, quiero que el costo de cada producto se calcule por costo promedio ponderado. | M | Hecho |
+| E3-3 | Como dueño, quiero ver el valor del inventario a costo y a precio de venta, y el margen por producto. | M | En curso (cálculo hecho; falta la pantalla) |
+| E3-4 | Como encargado, quiero ingresar un conteo físico y que el motor genere el ajuste por la diferencia. | M | En curso (cálculo hecho; falta la pantalla) |
+| E3-5 | Como dueño, quiero ver qué productos están agotados o bajo su mínimo. | S | En curso (cálculo hecho; falta la pantalla) |
+| E3-6 | Como desarrollador, quiero conversión entre unidades compatibles (kg↔g, lt↔ml). | S | Hecho |
+| E3-7 | Como desarrollador, quiero pruebas de propiedades (por ejemplo, el orden de llegada de los movimientos no cambia el stock final). | S | Hecho |
 
 ### E4 · Entradas y salidas
 

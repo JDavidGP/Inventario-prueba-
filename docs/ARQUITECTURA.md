@@ -1,6 +1,6 @@
 # Arquitectura — Inventario para pymes (Android)
 
-> Estado: **v0.2 aprobada** (2026-12-10). David confirmó las recomendaciones D1–D12; D13 sigue pendiente. Reenfocada en un núcleo sencillo: estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN.
+> Estado: **v0.2 aprobada** (2026-12-10). David confirmó las recomendaciones D1–D12 y definió D13 (`com.inventaux.inventory`). Reenfocada en un núcleo sencillo: estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN.
 > **[CONFIRMAR]** = decisión que David debe aprobar. **[SUPOSICIÓN]** = hipótesis para poder avanzar.
 
 ## 1. Alcance del núcleo (primera entrega)
@@ -64,15 +64,15 @@ Capas: **UI → dominio → datos**, con MVVM y flujo unidireccional. Cada caja 
 | `:core:engine` | Motor de cálculo (sección 5) | model | No |
 | `:core:database` | Room: entidades, DAO, migraciones, restricciones SQL | model | Sí |
 | `:core:sync` | Descubrimiento, emparejamiento, transporte cifrado, protocolo (sección 6) | model, validation | Sí |
-| `:core:data` | Repositorios; única fuente de verdad; aplica movimientos recibidos | database, sync, engine, validation | Sí |
-| `:core:domain` | Casos de uso: `RegisterProduct`, `RegisterMovement`, `SyncWithPeer` | data, engine, validation | No* |
+| `:core:data` | Implementa los repositorios del dominio; única fuente de verdad; aplica movimientos recibidos | domain, database, sync, engine, validation | Sí |
+| `:core:domain` | Casos de uso (`RegisterProduct`, `RegisterMovement`, `SyncWithPeer`) e interfaces de repositorio | model, engine, validation | No |
 | `:core:ui` | Tema Material 3, componentes táctiles | — | Sí |
 | `:feature:catalog` | Alta, edición, búsqueda de productos | domain, ui | Sí |
 | `:feature:movements` | Entradas, salidas, ajustes, historial | domain, ui | Sí |
 | `:feature:sync` | Emparejar tablets y sincronizar | domain, ui | Sí |
 | `:app` | Ensambla todo | feature:* | Sí |
 
-\* `:core:domain` define interfaces de repositorio; no usa clases de Android.
+**Inversión de dependencias (ajuste de la Fase 0):** `:core:domain` define las interfaces de repositorio y es Kotlin puro; `:core:data` (Android) las implementa y depende de `:core:domain`, no al revés. Un módulo Kotlin puro no puede depender de un módulo Android, y así el dominio se prueba sin emulador. El diagrama de arriba muestra las capas; la dependencia real va de `data` hacia `domain`. `:app` une las implementaciones con Hilt.
 
 **Reglas de dependencia** (se verifican en CI):
 
@@ -339,7 +339,7 @@ Así se pueden imprimir etiquetas escaneables más adelante. **[SUPOSICIÓN]** A
 
 | Elemento | Convención | Ejemplo |
 |---|---|---|
-| Paquete base | `com.<dominio>.inventario` **[CONFIRMAR]** | `com.jdgp.inventario.core.engine` |
+| Paquete base | `com.inventaux.inventory` (D13); cada módulo usa `<base>.<capa>.<nombre>` | `com.inventaux.inventory.core.engine` |
 | Módulos Gradle | `:capa:nombre` en minúsculas | `:core:engine`, `:feature:movements` |
 | Clases | Inglés, PascalCase, sufijo por rol | `ProductRepository`, `RegisterMovementUseCase`, `MovementsViewModel` |
 | Tablas y columnas | Inglés, snake_case, singular | `movement.device_seq` |
@@ -382,7 +382,7 @@ Versiones exactas: última estable al crear el proyecto, en `gradle/libs.version
 | D10 | Hilt para DI | Sí | ✅ Confirmada (2026-12-10) |
 | D11 | `minSdk` | 26 (Android 8.0) | ✅ Confirmada (2026-12-10) |
 | D12 | Idioma del código | Inglés en código; español en UI y docs | ✅ Confirmada (2026-12-10) |
-| D13 | Paquete / ID de aplicación | Pendiente de que David lo defina | ⏳ Pendiente |
+| D13 | Paquete / ID de aplicación | `com.inventaux.inventory` | ✅ Confirmada (2026-12-10) |
 
 ## 11. Suposiciones
 

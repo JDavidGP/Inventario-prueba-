@@ -13,10 +13,16 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 - Alcance reenfocado en un núcleo sencillo (indicación de David, 2026-12-09): estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN. Escaneo, reportes, exportación y respaldo pasan a la Fase 3.
 - `docs/ARQUITECTURA.md` v0.2: nuevos módulos `:core:engine`, `:core:validation` y `:core:sync`; modelo de datos preparado para varias tablets (`device`, `device_seq`, cadena de hashes, `sync_state`); se quitan `stock_after` y `current_stock` de los datos replicados.
 - `BACKLOG.md` y `ROADMAP.md` reorganizados en 7 fases (0 a 6).
-- Decisiones de arquitectura D1–D12 confirmadas por David (2026-12-10); D13 (nombre de paquete) pendiente.
+- Decisiones de arquitectura D1–D12 confirmadas por David (2026-12-10); D13 definida: paquete `com.inventaux.inventory`.
+- Arquitectura: `:core:domain` define las interfaces de repositorio y `:core:data` las implementa (la dependencia va de `data` a `domain`), para que el dominio siga siendo Kotlin puro.
 
 ### Añadido
 
+- Proyecto Android multimódulo (Gradle 9.6.1, AGP 9.5.3, Kotlin 2.4.21, *version catalog* y plugins de convención en `build-logic`): `:core:model`, `:core:validation`, `:core:engine`, `:core:domain`, `:core:database`, `:core:data`, `:core:ui` y `:app`. Paquete `com.inventaux.inventory` (D13). (E0-1, E0-2)
+- Motor de cálculo `:core:engine` en Kotlin puro: stock completo e incremental, costo promedio ponderado con redondeo half-even, valor del inventario, márgenes, ajuste por conteo físico, disponibilidad, agotados y bajo mínimo, conversión kg↔g y lt↔ml. Pruebas unitarias y de propiedades (el orden de llegada y los duplicados no cambian el resultado). (E3-1 a E3-7)
+- Room: entidades del modelo de datos v0.2, DAO básicos, esquema v1 exportado y pruebas con Robolectric (unicidad por tablet y secuencia, claves foráneas, esquema exportado al día). (E0-5)
+- Tarea `checkModuleGraph` que falla si un módulo rompe las reglas de dependencia o si un módulo Kotlin puro aplica Android. (E0-3)
+- CI en GitHub Actions: reglas de dependencia, pruebas, esquema de Room versionado, lint y APK debug en cada PR. (E0-4)
 - Arquitectura: motor de cálculo con costo promedio ponderado; evaluación de sincronización P2P (recomendada: misma WLAN + NSD + Ktor, con emparejamiento por QR y cifrado AES‑GCM); validación y seguridad de datos de entrada y salida; nomenclatura de códigos de producto `PPP-LNNNN-C` y código de barras interno EAN‑13 con prefijo 20; convenciones de nombres en el código.
 
 - `docs/ARQUITECTURA.md`: propuesta de arquitectura (capas, módulos Gradle, mecanismo de módulos por negocio, modelo de datos, almacenamiento y respaldo, librerías) con decisiones pendientes de confirmar.
@@ -27,7 +33,9 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 ### Avances
 
-- Fase 0, hito H0.1 (documentación inicial): documentos creados y fusionados en `main` (PR #1); alcance reajustado; decisiones D1–D12 confirmadas; falta D13 (nombre de paquete).
+- Fase 0, hito H0.1 (documentación inicial): documentos creados y fusionados en `main` (PR #1 y #2); decisiones D1–D13 confirmadas.
+- Fase 0, hitos H0.2 (esqueleto modular) y H0.3 (CI y reglas): listos. Falta H0.4 (prueba técnica de red con dos tablets reales).
+- Fase 1, hito H1.1 (motor de cálculo): adelantado; falta conectar los resultados a pantallas.
 
 <!--
 Plantilla para nuevas versiones:
