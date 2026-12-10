@@ -10,3 +10,7 @@ dependencies {
     implementation(project(":core:validation"))
     implementation(project(":core:database"))
 }
+
+dependencies {
+    testImplementation(libs.junit4)
+}

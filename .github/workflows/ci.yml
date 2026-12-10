@@ -31,7 +31,7 @@ jobs:
         run: ./gradlew checkModuleGraph --stacktrace
 
       - name: Pruebas unitarias (motor, dominio, base de datos)
-        run: ./gradlew test --stacktrace
+        run: ./gradlew test --continue --stacktrace
 
       - name: Esquema de Room versionado
         run: |
