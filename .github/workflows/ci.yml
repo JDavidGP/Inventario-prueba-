@@ -38,6 +38,10 @@ jobs:
           if [ -n "$(git status --porcelain core/database/schemas)" ]; then
             echo "::error::El esquema de Room cambió y no está en git. Ejecuta ./gradlew :core:database:kspDebugKotlin y versiona core/database/schemas."
             git status --porcelain core/database/schemas
+            git diff -- core/database/schemas
+            for f in $(git ls-files --others --exclude-standard core/database/schemas); do
+              echo "----- $f -----"; cat "$f"; echo "----- fin -----"
+            done
             exit 1
           fi
 
