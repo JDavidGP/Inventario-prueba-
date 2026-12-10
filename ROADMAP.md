@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-> Última actualización: 2026-12-09 (v0.2: alcance simplificado, núcleo primero). Detalle en [BACKLOG.md](BACKLOG.md); decisiones técnicas en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+> Última actualización: 2026-12-10 (Fase 0: esqueleto modular, CI y motor de cálculo). Detalle en [BACKLOG.md](BACKLOG.md); decisiones técnicas en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 **[SUPOSICIÓN]** No hay fechas comprometidas. Cada fase se cierra por sus criterios de salida, no por calendario.
 
@@ -10,7 +10,7 @@
 
 | Fase | Objetivo | Versión | Estado |
 |---|---|---|---|
-| 0 · Fundaciones | Proyecto, módulos con dependencias separadas, CI | `0.1.0` | ✱ En curso (documentación) |
+| 0 · Fundaciones | Proyecto, módulos con dependencias separadas, CI | `0.1.0` | ✱ En curso (H0.1–H0.3 listos en el PR de Fase 0; falta H0.4) |
 | 1 · Núcleo | Productos por código, motor de cálculo, entradas/salidas, validación | `0.2.0` | ○ Pendiente |
 | 2 · Sincronización WLAN | Varias tablets del mismo negocio comparten inventario sin Internet | `0.3.0` | ○ Pendiente |
 | 3 · Operación diaria | Escaneo con cámara, reportes, exportación, respaldo | `1.0.0` | ○ Pendiente |
@@ -22,7 +22,7 @@
 
 | Hito | Contenido | Criterio de salida |
 |---|---|---|
-| H0.1 Documentación | Arquitectura, backlog, hoja de ruta, changelog | ✅ Decisiones D1–D12 confirmadas (2026-12-10); falta D13 |
+| H0.1 Documentación | Arquitectura, backlog, hoja de ruta, changelog | ✅ Decisiones D1–D13 confirmadas (2026-12-10) |
 | H0.2 Esqueleto modular | E0-1, E0-2, E0-5 | Compila; cada módulo existe con su grafo de dependencias; Room crea la base |
 | H0.3 CI y reglas | E0-3, E0-4 | Cada PR ejecuta build, lint, pruebas y chequeo de dependencias |
 | H0.4 Prueba técnica de red | E0-6 | Dos tablets se descubren y se envían un mensaje por la WLAN |
@@ -31,7 +31,7 @@
 
 | Hito | Contenido | Criterio de salida |
 |---|---|---|
-| H1.1 Motor de cálculo | E3 | Stock, costo promedio, valor y márgenes con pruebas unitarias en verde (sin emulador) |
+| H1.1 Motor de cálculo | E3 | Stock, costo promedio, valor y márgenes con pruebas unitarias en verde (sin emulador). Adelantado en Fase 0: `:core:engine` listo con 34 pruebas |
 | H1.2 Validación | E5-1, E5-3 | Reglas de códigos, cantidades y precios probadas; restricciones SQL activas |
 | H1.3 Catálogo por código | E1, E2 | Crear negocio, categorías y productos con código `PPP-LNNNN-C`; buscar por código |
 | H1.4 Entradas y salidas | E4, E5-4 | Entradas, salidas, ajustes y correcciones con historial; cadena de hashes verificada |
