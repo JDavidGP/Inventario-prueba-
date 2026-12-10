@@ -11,7 +11,12 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         extensions.configure<ApplicationExtension> {
             // D13: el ID de aplicación es el paquete base.
             namespace = basePackage
-            compileSdk = libs.version("compileSdk").toInt()
+            // Compose 2026.12 exige compilar contra la API 37.1 o superior.
+            compileSdk {
+                version = release(libs.version("compileSdk").toInt()) {
+                    minorApiLevel = libs.version("compileSdkMinor").toInt()
+                }
+            }
             defaultConfig {
                 applicationId = basePackage
                 minSdk = libs.version("minSdk").toInt()

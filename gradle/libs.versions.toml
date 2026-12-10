@@ -17,7 +17,8 @@ androidxTestCore = "1.6.1"
 androidxTestExtJunit = "1.2.1"
 
 # SDK de Android (D11: minSdk 26).
-compileSdk = "36"
+compileSdk = "37"
+compileSdkMinor = "2"
 targetSdk = "36"
 minSdk = "26"
 

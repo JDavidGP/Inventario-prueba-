@@ -11,7 +11,12 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
         extensions.configure<LibraryExtension> {
             namespace = moduleNamespace
-            compileSdk = libs.version("compileSdk").toInt()
+            // Compose 2026.12 exige compilar contra la API 37.1 o superior.
+            compileSdk {
+                version = release(libs.version("compileSdk").toInt()) {
+                    minorApiLevel = libs.version("compileSdkMinor").toInt()
+                }
+            }
             defaultConfig {
                 minSdk = libs.version("minSdk").toInt()
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
