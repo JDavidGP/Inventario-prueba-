@@ -2,7 +2,9 @@
 
 Aplicación Android de inventario **100 % offline**, optimizada para tablets, para pequeños y medianos negocios: pulperías, tiendas de barrio, ferreterías y distribuidoras.
 
-Objetivo: que el dueño sepa qué entra, qué sale, qué productos generan ganancia, cuáles se quedan almacenados y cómo evoluciona el negocio.
+Primera entrega: núcleo con productos por código, motor de cálculo, entradas y salidas, validación de datos y sincronización entre tablets por Wi‑Fi local.
+
+Objetivo general: que el dueño sepa qué entra, qué sale, qué productos generan ganancia, cuáles se quedan almacenados y cómo evoluciona el negocio.
 
 ## Estado
 
@@ -17,4 +19,4 @@ Fase 0 (fundaciones): documentación y decisiones de arquitectura. Todavía no h
 
 ## Stack
 
-Kotlin · Jetpack Compose · Room (SQLite) · Hilt · CameraX + ML Kit · arquitectura multimódulo.
+Kotlin · Jetpack Compose · Room (SQLite) · Hilt · Ktor + NSD (sincronización por WLAN) · arquitectura multimódulo.
