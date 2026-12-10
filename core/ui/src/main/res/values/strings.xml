@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tipos y motivos de movimiento -->
+    <string name="movement_type_in">Entrada</string>
+    <string name="movement_type_out">Salida</string>
+    <string name="movement_type_adj">Ajuste</string>
+    <string name="reason_purchase">Compra</string>
+    <string name="reason_return">Devolución</string>
+    <string name="reason_sale">Venta</string>
+    <string name="reason_loss">Merma</string>
+    <string name="reason_count">Conteo físico</string>
+    <string name="reason_correction">Corrección</string>
+
+    <!-- Unidades -->
+    <string name="unit_und">Unidad</string>
+    <string name="unit_kg">Kilogramo</string>
+    <string name="unit_g">Gramo</string>
+    <string name="unit_lt">Litro</string>
+    <string name="unit_ml">Mililitro</string>
+    <string name="unit_mt">Metro</string>
+    <string name="unit_cja">Caja</string>
+
+    <!-- Nombres de campos -->
+    <string name="field_business_name">Nombre del negocio</string>
+    <string name="field_currency">Moneda</string>
+    <string name="field_device_name">Nombre de la tablet</string>
+    <string name="field_device_letter">Letra de la tablet</string>
+    <string name="field_category_prefix">Prefijo</string>
+    <string name="field_category">Categoría</string>
+    <string name="field_product_code">Código interno</string>
+    <string name="field_barcode">Código de barras</string>
+    <string name="field_product_name">Nombre</string>
+    <string name="field_sale_price">Precio de venta</string>
+    <string name="field_min_stock">Stock mínimo</string>
+    <string name="field_quantity">Cantidad</string>
+    <string name="field_unit_cost">Costo unitario</string>
+    <string name="field_unit_price">Precio unitario</string>
+    <string name="field_note">Nota</string>
+    <string name="field_reason">Motivo</string>
+    <string name="field_movement">Movimiento</string>
+
+    <!-- Errores de validación -->
+    <string name="error_required">%1$s es obligatorio.</string>
+    <string name="error_too_short">%1$s debe tener al menos %2$d caracteres.</string>
+    <string name="error_too_long">%1$s admite como máximo %2$d caracteres.</string>
+    <string name="error_invalid_characters">%1$s tiene caracteres no permitidos.</string>
+    <string name="error_invalid_format">%1$s no tiene el formato correcto.</string>
+    <string name="error_check_digit">%1$s tiene un dígito verificador incorrecto. Revisa si hay un error de digitación.</string>
+    <string name="error_positive">%1$s debe ser mayor que cero.</string>
+    <string name="error_negative">%1$s no puede ser negativo.</string>
+    <string name="error_too_large">%1$s no puede ser mayor que %2$s.</string>
+    <string name="error_too_many_decimals">%1$s admite como máximo %2$d decimales.</string>
+    <string name="error_decimals_not_allowed">%1$s no admite decimales en esta unidad.</string>
+    <string name="error_duplicate">%1$s ya está en uso.</string>
+    <string name="error_inconsistent">%1$s no corresponde al tipo de movimiento.</string>
+
+    <!-- Errores de negocio -->
+    <string name="error_business_not_configured">Primero hay que configurar el negocio.</string>
+    <string name="error_already_configured">El negocio ya está configurado en esta tablet.</string>
+    <string name="error_not_found">No se encontró el registro.</string>
+    <string name="error_product_archived">El producto está archivado. Restáuralo para registrar movimientos.</string>
+    <string name="error_insufficient_stock">Stock insuficiente: hay %1$s y se intenta sacar %2$s.</string>
+    <string name="error_already_corrected">Este movimiento ya fue corregido.</string>
+    <string name="error_cannot_correct_correction">Una corrección no se puede corregir. Registra un movimiento nuevo.</string>
+    <string name="error_unit_locked">No se puede cambiar la unidad de un producto que ya tiene movimientos.</string>
+    <string name="error_internal_barcode">No se pudo generar el código de barras interno en esta tablet.</string>
+    <string name="error_code_exhausted">Se agotaron los códigos de esta categoría en esta tablet.</string>
+
+    <!-- Comunes -->
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="badge_out_of_stock">Agotado</string>
+    <string name="badge_below_minimum">Bajo mínimo</string>
+    <string name="badge_archived">Archivado</string>
+</resources>

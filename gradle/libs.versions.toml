@@ -9,6 +9,10 @@ composeBom = "2026.12.00"
 androidxCore = "1.19.1"
 androidxActivity = "1.13.0"
 androidxLifecycle = "2.11.1"
+androidxNavigation = "2.10.2"
+androidxHilt = "1.4.0"
+# material-icons-core ya no avanza con el BOM; se fija la última versión publicada.
+composeMaterialIcons = "1.7.8"
 coroutines = "1.11.0"
 kotest = "6.2.7"
 junit4 = "4.13.2"
@@ -26,6 +30,10 @@ minSdk = "26"
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidxActivity" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidxLifecycle" }
+androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "androidxLifecycle" }
+androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "androidxNavigation" }
+androidx-hilt-lifecycle-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "androidxHilt" }
+compose-material-icons-core = { module = "androidx.compose.material:material-icons-core", version.ref = "composeMaterialIcons" }
 
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
 compose-ui = { module = "androidx.compose.ui:ui" }
@@ -76,3 +84,4 @@ inventario-android-application = { id = "inventario.android.application" }
 inventario-android-compose = { id = "inventario.android.compose" }
 inventario-android-room = { id = "inventario.android.room" }
 inventario-hilt = { id = "inventario.hilt" }
+inventario-android-feature = { id = "inventario.android.feature" }

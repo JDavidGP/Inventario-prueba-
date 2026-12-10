@@ -21,6 +21,9 @@ enum class MovementReason(val allowedTypes: Set<MovementType>) {
  * @property unitCost costo unitario en entradas (por unidad entera del producto).
  * @property unitPrice precio unitario en salidas por venta.
  * @property occurredAt fecha y hora local, epoch en milisegundos.
+ * @property correctsId movimiento que este corrige (solo en motivo CORRECTION).
+ * @property prevHash hash del movimiento anterior de la misma tablet.
+ * @property hash SHA-256 de este movimiento (ver MovementHashing en :core:validation).
  */
 data class Movement(
     val id: MovementId,
@@ -34,6 +37,7 @@ data class Movement(
     val unitPrice: Money? = null,
     val note: String? = null,
     val occurredAt: Long,
+    val correctsId: MovementId? = null,
     val prevHash: String = "",
     val hash: String = "",
 )

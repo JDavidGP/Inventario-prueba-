@@ -1,0 +1,136 @@
+package com.inventaux.inventory.feature.catalog
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.inventaux.inventory.core.engine.InventoryEngine
+import com.inventaux.inventory.core.engine.InventoryValue
+import com.inventaux.inventory.core.engine.ValuationItem
+import com.inventaux.inventory.core.model.ProductId
+import com.inventaux.inventory.core.ui.R as CoreR
+import com.inventaux.inventory.core.ui.component.ErrorText
+import com.inventaux.inventory.core.ui.component.FormField
+import com.inventaux.inventory.core.ui.component.LabeledValue
+import com.inventaux.inventory.core.ui.component.SectionCard
+import com.inventaux.inventory.core.ui.format.Formatters
+import com.inventaux.inventory.core.ui.format.labelRes
+import com.inventaux.inventory.core.ui.format.message
+import com.inventaux.inventory.core.ui.format.messageFor
+import com.inventaux.inventory.core.validation.Field
+
+/** Ficha del producto: datos, stock, costo, margen, conteo físico y acciones (E2-6, E2-7, E3-3, E3-4). */
+@Composable
+fun ProductDetailScreen(
+    onBack: () -> Unit,
+    onEdit: (ProductId) -> Unit,
+    onRegisterMovement: (ProductId) -> Unit,
+    onHistory: (ProductId) -> Unit,
+    viewModel: ProductDetailViewModel = hiltViewModel(),
+) {
+    val item by viewModel.product.collectAsStateWithLifecycle()
+    val currency by viewModel.currency.collectAsStateWithLifecycle()
+    val count by viewModel.count.collectAsStateWithLifecycle()
+    val error by viewModel.error.collectAsStateWithLifecycle()
+    var confirmArchive by remember { mutableStateOf(false) }
+
+    val current = item ?: return
+    val p = current.product
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = onBack) { Text(stringResource(CoreR.string.action_back)) }
+            Text(p.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            ProductBadges(current)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = { onRegisterMovement(p.id) }, enabled = !p.archived) { Text(stringResource(R.string.detail_register_movement)) }
+            OutlinedButton(onClick = { onEdit(p.id) }) { Text(stringResource(R.string.detail_edit)) }
+            OutlinedButton(onClick = { onHistory(p.id) }) { Text(stringResource(R.string.detail_history)) }
+            if (p.archived) {
+                OutlinedButton(onClick = { viewModel.setArchived(false) }) { Text(stringResource(R.string.detail_restore)) }
+            } else {
+                OutlinedButton(onClick = { confirmArchive = true }) { Text(stringResource(R.string.detail_archive)) }
+            }
+        }
+        error?.let { ErrorText(it.message()) }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            SectionCard(stringResource(R.string.detail_stock), Modifier.weight(1f)) {
+                val value: InventoryValue = InventoryEngine.inventoryValue(listOf(ValuationItem(p.id, current.stock, p.salePrice)))
+                val margin = InventoryEngine.margin(p.salePrice, current.stock.averageCost)
+                LabeledValue(stringResource(R.string.detail_stock), Formatters.quantity(current.stock.quantity, p.unit))
+                LabeledValue(stringResource(R.string.detail_min_stock), Formatters.quantity(p.minStock, p.unit))
+                LabeledValue(stringResource(R.string.detail_avg_cost), Formatters.money(current.stock.averageCost, currency))
+                LabeledValue(stringResource(R.string.detail_sale_price), Formatters.money(p.salePrice, currency))
+                LabeledValue(
+                    stringResource(R.string.detail_margin),
+                    Formatters.money(margin.absolute, currency) + (margin.percentBasisPoints?.let { " (${Formatters.percent(it)})" } ?: ""),
+                )
+                LabeledValue(stringResource(R.string.detail_value), Formatters.money(value.atCost, currency))
+            }
+            SectionCard(stringResource(R.string.detail_code), Modifier.weight(1f)) {
+                LabeledValue(stringResource(R.string.detail_code), p.code)
+                LabeledValue(stringResource(R.string.detail_barcode), p.barcode ?: stringResource(R.string.detail_no_barcode))
+                LabeledValue(stringResource(R.string.detail_category), "${current.categoryPrefix} · ${current.categoryName}")
+                LabeledValue(stringResource(R.string.detail_unit), stringResource(p.unit.labelRes()))
+            }
+        }
+
+        if (!p.archived) {
+            SectionCard(stringResource(R.string.count_title)) {
+                Text(stringResource(R.string.count_help), style = MaterialTheme.typography.bodyMedium)
+                FormField(
+                    value = count.counted,
+                    onValueChange = viewModel::onCounted,
+                    label = stringResource(R.string.count_field),
+                    error = count.error.messageFor(Field.QUANTITY),
+                    keyboardType = KeyboardType.Decimal,
+                )
+                count.error?.takeIf { count.error.messageFor(Field.QUANTITY) == null }?.let { ErrorText(it.message()) }
+                when (val result = count.result) {
+                    CountResult.NoDifference -> Text(stringResource(R.string.count_no_difference))
+                    is CountResult.Adjusted -> Text(stringResource(R.string.count_adjusted, Formatters.signedQuantity(result.delta, p.unit)))
+                    null -> Unit
+                }
+                Button(onClick = viewModel::applyCount, enabled = !count.saving, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.count_apply))
+                }
+            }
+        }
+    }
+
+    if (confirmArchive) {
+        AlertDialog(
+            onDismissRequest = { confirmArchive = false },
+            text = { Text(stringResource(R.string.detail_archive_confirm)) },
+            confirmButton = {
+                TextButton(onClick = { confirmArchive = false; viewModel.setArchived(true) }) { Text(stringResource(R.string.detail_archive)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmArchive = false }) { Text(stringResource(CoreR.string.action_cancel)) } },
+        )
+    }
+}

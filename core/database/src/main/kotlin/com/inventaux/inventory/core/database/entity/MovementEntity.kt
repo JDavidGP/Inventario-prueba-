@@ -17,6 +17,8 @@ import androidx.room.PrimaryKey
         Index(value = ["device_id", "device_seq"], unique = true),
         Index("product_id"),
         Index("occurred_at"),
+        // Cada movimiento se corrige como máximo una vez.
+        Index(value = ["corrects_id"], unique = true),
     ],
 )
 data class MovementEntity(
@@ -34,6 +36,8 @@ data class MovementEntity(
     @ColumnInfo(name = "unit_price") val unitPrice: Long?,
     val note: String?,
     @ColumnInfo(name = "occurred_at") val occurredAt: Long,
+    /** Movimiento que este corrige (motivo CORRECTION). Añadido en la versión 2. */
+    @ColumnInfo(name = "corrects_id") val correctsId: String? = null,
     @ColumnInfo(name = "prev_hash") val prevHash: String,
     val hash: String,
     @ColumnInfo(name = "user_id") val userId: String? = null,

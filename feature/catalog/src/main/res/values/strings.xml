@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lista -->
+    <string name="products_title">Productos</string>
+    <string name="products_search">Buscar por nombre, código o código de barras</string>
+    <string name="products_show_archived">Mostrar archivados</string>
+    <string name="products_new">Nuevo producto</string>
+    <string name="products_empty">No hay productos. Crea una categoría y luego registra tu primer producto.</string>
+    <string name="products_no_results">No hay productos que coincidan con la búsqueda.</string>
+    <string name="products_stock">Stock: %1$s</string>
+
+    <!-- Detalle -->
+    <string name="detail_code">Código interno</string>
+    <string name="detail_barcode">Código de barras</string>
+    <string name="detail_no_barcode">Sin código de barras</string>
+    <string name="detail_category">Categoría</string>
+    <string name="detail_unit">Unidad</string>
+    <string name="detail_stock">Stock actual</string>
+    <string name="detail_min_stock">Stock mínimo</string>
+    <string name="detail_avg_cost">Costo promedio</string>
+    <string name="detail_sale_price">Precio de venta</string>
+    <string name="detail_margin">Margen</string>
+    <string name="detail_value">Valor a costo</string>
+    <string name="detail_edit">Editar</string>
+    <string name="detail_register_movement">Registrar entrada o salida</string>
+    <string name="detail_history">Ver historial</string>
+    <string name="detail_archive">Archivar</string>
+    <string name="detail_restore">Restaurar</string>
+    <string name="detail_archive_confirm">El producto dejará de aparecer en la lista y no admitirá movimientos nuevos. Su código no se reutiliza. ¿Archivar?</string>
+    <string name="count_title">Conteo físico</string>
+    <string name="count_help">Escribe la cantidad contada en el estante. La app registra un ajuste por la diferencia.</string>
+    <string name="count_field">Cantidad contada</string>
+    <string name="count_apply">Registrar conteo</string>
+    <string name="count_no_difference">El conteo coincide con el stock. No hizo falta ajuste.</string>
+    <string name="count_adjusted">Ajuste registrado: %1$s</string>
+
+    <!-- Edición -->
+    <string name="edit_new_title">Nuevo producto</string>
+    <string name="edit_title">Editar producto</string>
+    <string name="edit_code_generated">El código interno se genera al guardar con el formato PPP-LNNNN-C.</string>
+    <string name="edit_code_fixed">Código interno: %1$s (no cambia)</string>
+    <string name="edit_barcode_hint">Escanéalo con un lector USB o Bluetooth, o escríbelo. Déjalo vacío si el producto no trae.</string>
+    <string name="edit_generate_barcode">Generar un código de barras interno (empieza por 20)</string>
+    <string name="edit_no_categories">Primero crea una categoría.</string>
+    <string name="edit_go_categories">Ir a categorías</string>
+    <string name="edit_unit">Unidad de medida</string>
+
+    <!-- Categorías -->
+    <string name="categories_title">Categorías</string>
+    <string name="categories_new">Nueva categoría</string>
+    <string name="categories_prefix_hint">3 letras. Es la primera parte del código de sus productos y no cambia después.</string>
+    <string name="categories_add">Agregar</string>
+    <string name="categories_suggested">Sugeridas (toca una para usarla)</string>
+    <string name="categories_rename">Cambiar nombre</string>
+    <string name="categories_empty">Todavía no hay categorías.</string>
+
+    <!-- Resumen -->
+    <string name="summary_title">Resumen del inventario</string>
+    <string name="summary_products">Productos activos</string>
+    <string name="summary_value_cost">Valor a costo</string>
+    <string name="summary_value_price">Valor a precio de venta</string>
+    <string name="summary_potential">Ganancia potencial</string>
+    <string name="summary_alerts">Agotados y bajo mínimo</string>
+    <string name="summary_no_alerts">Ningún producto agotado ni bajo su mínimo.</string>
+    <string name="summary_margins">Margen por producto (menor primero)</string>
+    <string name="summary_no_margins">Aún no hay productos con movimientos.</string>
+    <string name="summary_margin_row">Precio %1$s · Costo %2$s · Margen %3$s</string>
+</resources>
