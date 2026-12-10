@@ -18,6 +18,17 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 ### Añadido
 
+- **Fase 1, núcleo usable en una tablet:**
+  - Configuración inicial: nombre del negocio, moneda y nombre de la tablet, que queda con la letra A. (E1-1, E1-2)
+  - Categorías con prefijo de 3 letras único e inmutable, lista sugerida y cambio de nombre. (E2-1)
+  - Productos con código interno `PPP-LNNNN-C` generado (verificador Luhn mod 36), código de barras del fabricante validado (GS1) o EAN-13 interno con prefijo 20, búsqueda por nombre, código con o sin guiones o código de barras, edición sin cambiar el código y archivado. Un lector USB o Bluetooth funciona como teclado en el buscador. (E2-1 a E2-8)
+  - Entradas (compra, devolución) y salidas (venta, merma) con bloqueo de stock negativo, conteo físico con ajuste automático y corrección con movimiento compensatorio (una sola vez por movimiento). (E3-4, E4-1 a E4-4)
+  - Historial con fecha, hora, producto, cantidad, tipo, motivo y tablet, con filtros por periodo, tipo, tablet y producto. (E4-5, E4-6)
+  - Resumen: valor del inventario a costo y a precio de venta, ganancia potencial, agotados, bajo mínimo y margen por producto. (E3-3, E3-5)
+  - Validación en `:core:validation` con errores tipados y mensajes en español. (E5-1, E5-2)
+  - Cadena de hashes SHA-256 por tablet y verificación al abrir la app, con aviso si hay alteraciones. (E5-4, E5-5)
+  - Base de datos v2: columna `corrects_id`, movimientos imposibles de modificar o borrar y restricciones con *triggers*; migración 1→2 probada con datos. (E5-3)
+  - Módulos nuevos `:feature:setup`, `:feature:catalog` y `:feature:movements`.
 - Proyecto Android multimódulo (Gradle 9.6.1, AGP 9.5.3, Kotlin 2.4.21, *version catalog* y plugins de convención en `build-logic`): `:core:model`, `:core:validation`, `:core:engine`, `:core:domain`, `:core:database`, `:core:data`, `:core:ui` y `:app`. Paquete `com.inventaux.inventory` (D13). (E0-1, E0-2)
 - Motor de cálculo `:core:engine` en Kotlin puro: stock completo e incremental, costo promedio ponderado con redondeo half-even, valor del inventario, márgenes, ajuste por conteo físico, disponibilidad, agotados y bajo mínimo, conversión kg↔g y lt↔ml. Pruebas unitarias y de propiedades (el orden de llegada y los duplicados no cambian el resultado). (E3-1 a E3-7)
 - Room: entidades del modelo de datos v0.2, DAO básicos, esquema v1 exportado y pruebas con Robolectric (unicidad por tablet y secuencia, claves foráneas, esquema exportado al día). (E0-5)
@@ -35,7 +46,7 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 - Fase 0, hito H0.1 (documentación inicial): documentos creados y fusionados en `main` (PR #1 y #2); decisiones D1–D13 confirmadas.
 - Fase 0, hitos H0.2 (esqueleto modular) y H0.3 (CI y reglas): listos. Falta H0.4 (prueba técnica de red con dos tablets reales).
-- Fase 1, hito H1.1 (motor de cálculo): adelantado; falta conectar los resultados a pantallas.
+- Fase 1: hitos H1.1 a H1.4 hechos (motor, validación, catálogo por código, entradas y salidas con cadena de hashes). Falta probarlo en una tablet real antes de publicar la versión 0.2.0.
 
 <!--
 Plantilla para nuevas versiones:
