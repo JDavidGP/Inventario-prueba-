@@ -4,9 +4,11 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.inventaux.inventory.core.domain.model.DomainError
+import com.inventaux.inventory.core.engine.LotStatus
 import com.inventaux.inventory.core.model.MeasureUnit
 import com.inventaux.inventory.core.model.MovementReason
 import com.inventaux.inventory.core.model.MovementType
+import com.inventaux.inventory.core.model.StockLocation
 import com.inventaux.inventory.core.ui.R
 import com.inventaux.inventory.core.validation.Field
 import com.inventaux.inventory.core.validation.ValidationError
@@ -16,6 +18,22 @@ fun MovementType.labelRes(): Int = when (this) {
     MovementType.IN -> R.string.movement_type_in
     MovementType.OUT -> R.string.movement_type_out
     MovementType.ADJ -> R.string.movement_type_adj
+    MovementType.TRANSFER -> R.string.movement_type_transfer
+}
+
+@StringRes
+fun StockLocation.labelRes(): Int = when (this) {
+    StockLocation.STORAGE -> R.string.location_storage
+    StockLocation.DISPLAY -> R.string.location_display
+}
+
+@StringRes
+fun LotStatus.labelRes(): Int = when (this) {
+    LotStatus.SOLD_OUT -> R.string.lot_sold_out
+    LotStatus.SELLING -> R.string.lot_selling
+    LotStatus.SLOW -> R.string.lot_slow
+    LotStatus.IN_STORAGE -> R.string.lot_in_storage
+    LotStatus.STUCK_IN_STORAGE -> R.string.lot_stuck
 }
 
 @StringRes
@@ -25,6 +43,7 @@ fun MovementReason.labelRes(): Int = when (this) {
     MovementReason.SALE -> R.string.reason_sale
     MovementReason.LOSS -> R.string.reason_loss
     MovementReason.COUNT -> R.string.reason_count
+    MovementReason.RELOCATE -> R.string.reason_relocate
     MovementReason.CORRECTION -> R.string.reason_correction
 }
 
@@ -58,6 +77,8 @@ private fun Field.labelRes(): Int = when (this) {
     Field.NOTE -> R.string.field_note
     Field.REASON -> R.string.field_reason
     Field.MOVEMENT -> R.string.field_movement
+    Field.LOCATION -> R.string.field_location
+    Field.DELIVERY_DATE -> R.string.field_delivery_date
 }
 
 /** Mensaje en español para un error de validación. */
@@ -91,6 +112,12 @@ fun DomainError.message(): String = when (this) {
     DomainError.ProductArchived -> stringResource(R.string.error_product_archived)
     is DomainError.InsufficientStock ->
         stringResource(R.string.error_insufficient_stock, Formatters.quantity(available), Formatters.quantity(requested))
+    is DomainError.InsufficientStockAt -> stringResource(
+        R.string.error_insufficient_stock_at,
+        stringResource(location.labelRes()).lowercase(),
+        Formatters.quantity(available),
+        Formatters.quantity(requested),
+    )
     DomainError.AlreadyCorrected -> stringResource(R.string.error_already_corrected)
     DomainError.CannotCorrectCorrection -> stringResource(R.string.error_cannot_correct_correction)
     DomainError.UnitLocked -> stringResource(R.string.error_unit_locked)

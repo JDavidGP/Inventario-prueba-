@@ -45,6 +45,7 @@ import com.inventaux.inventory.feature.catalog.PRODUCT_ID_ARG
 import com.inventaux.inventory.feature.catalog.ProductDetailScreen
 import com.inventaux.inventory.feature.catalog.ProductEditScreen
 import com.inventaux.inventory.feature.catalog.ProductListScreen
+import com.inventaux.inventory.feature.catalog.RotationScreen
 import com.inventaux.inventory.feature.catalog.SummaryScreen
 import com.inventaux.inventory.feature.movements.HistoryScreen
 import com.inventaux.inventory.feature.movements.MOVEMENT_PRODUCT_ID_ARG
@@ -60,6 +61,7 @@ private object Routes {
     const val REGISTER = "register?$MOVEMENT_PRODUCT_ID_ARG={$MOVEMENT_PRODUCT_ID_ARG}"
     const val HISTORY = "history?$MOVEMENT_PRODUCT_ID_ARG={$MOVEMENT_PRODUCT_ID_ARG}"
     const val SUMMARY = "summary"
+    const val ROTATION = "rotation"
 
     fun productDetail(id: ProductId) = "product/${id.value}"
     fun productEdit(id: ProductId) = "product-edit/${id.value}"
@@ -189,6 +191,17 @@ private fun InventoryNavHost(navController: NavHostController) {
         composable(Routes.CATEGORIES) { CategoriesScreen() }
         composable(Routes.REGISTER, arguments = optionalProductArg) { RegisterMovementScreen() }
         composable(Routes.HISTORY, arguments = optionalProductArg) { HistoryScreen() }
-        composable(Routes.SUMMARY) { SummaryScreen(onOpenProduct = { navController.navigate(Routes.productDetail(it)) }) }
+        composable(Routes.SUMMARY) {
+            SummaryScreen(
+                onOpenProduct = { navController.navigate(Routes.productDetail(it)) },
+                onOpenRotation = { navController.navigate(Routes.ROTATION) },
+            )
+        }
+        composable(Routes.ROTATION) {
+            RotationScreen(
+                onBack = { navController.popBackStack() },
+                onOpenProduct = { navController.navigate(Routes.productDetail(it)) },
+            )
+        }
     }
 }

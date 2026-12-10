@@ -82,4 +82,47 @@ class MigrationTest {
             context.deleteDatabase(name)
         }
     }
+
+    @Test
+    fun migrates2To3KeepingMovementsAndAcceptingTransfers() {
+        val name = "migration-2-3.db"
+        createDatabaseAtVersion(name, 2) {
+            execSQL("INSERT INTO device (id, letter, name, is_self, paired_at) VALUES ('dev-a', 'A', 'Caja 1', 1, 0)")
+            execSQL("INSERT INTO category (id, prefix, name, updated_at, updated_by) VALUES ('cat-beb', 'BEB', 'Bebidas', 0, 'dev-a')")
+            execSQL(
+                "INSERT INTO product (id, code, barcode, name, category_id, unit, sale_price, min_stock, archived, created_at, updated_at, updated_by) " +
+                    "VALUES ('p-1', 'BEB-A0001-X', NULL, 'Agua', 'cat-beb', 'UND', 1500, 0, 0, 0, 0, 'dev-a')",
+            )
+            execSQL(
+                "INSERT INTO movement (id, device_id, device_seq, product_id, type, reason, quantity, unit_cost, unit_price, note, occurred_at, corrects_id, prev_hash, hash, user_id) " +
+                    "VALUES ('m-1', 'dev-a', 1, 'p-1', 'IN', 'PURCHASE', 10000, 1000, NULL, NULL, 1, NULL, '$HASH_A', '$HASH_B', NULL)",
+            )
+        }
+
+        val db = InventoryDatabase.configure(Room.databaseBuilder(context, InventoryDatabase::class.java, name))
+            .allowMainThreadQueries()
+            .build()
+        try {
+            runBlocking {
+                val migrated = db.movementDao().byId("m-1")
+                assertEquals(10_000L, migrated?.quantity)
+                assertNull(migrated?.location)
+                assertNull(migrated?.deliveredOn)
+                assertEquals(false, db.catalogDao().productById("p-1")?.sellsFromStorage)
+                // Un traslado con destino y una entrada con fecha de entrega ya se aceptan.
+                db.movementDao().insert(testMovement(2, 4_000).copy(type = "TRANSFER", reason = "RELOCATE", location = "DISPLAY", unitCost = null))
+                db.movementDao().insert(testMovement(3, 5_000).copy(location = "STORAGE", deliveredOn = 86_400_000L))
+            }
+            // Un traslado sin destino, o con un destino desconocido, se rechaza.
+            assertThrows(SQLiteConstraintException::class.java) {
+                runBlocking { db.movementDao().insert(testMovement(4, 1_000).copy(type = "TRANSFER", reason = "RELOCATE", unitCost = null)) }
+            }
+            assertThrows(SQLiteConstraintException::class.java) {
+                runBlocking { db.movementDao().insert(testMovement(5, 1_000).copy(location = "BODEGA")) }
+            }
+        } finally {
+            db.close()
+            context.deleteDatabase(name)
+        }
+    }
 }

@@ -38,6 +38,8 @@ data class ProductForm(
     val barcode: String? = null,
     /** Generar un EAN-13 interno (prefijo 20) si no hay código del fabricante (E2-4). */
     val generateBarcode: Boolean = false,
+    /** Se vende directo del almacén, sin pasar por exhibición. */
+    val sellsFromStorage: Boolean = false,
 )
 
 /** Validaciones comunes de alta y edición. Devuelve el nombre normalizado y el código de barras validado. */
@@ -119,6 +121,7 @@ class RegisterProductUseCase @Inject constructor(
             salePrice = form.salePrice,
             minStock = form.minStock,
             archived = false,
+            sellsFromStorage = form.sellsFromStorage,
             createdAt = now,
             updatedAt = now,
             updatedBy = self.id,
@@ -171,6 +174,7 @@ class UpdateProductUseCase @Inject constructor(
             salePrice = form.salePrice,
             minStock = form.minStock,
             barcode = barcode,
+            sellsFromStorage = form.sellsFromStorage,
             updatedAt = time.now(),
             updatedBy = self.id,
         )

@@ -1,15 +1,19 @@
 package com.inventaux.inventory.core.domain.model
 
 import com.inventaux.inventory.core.engine.InventoryValue
+import com.inventaux.inventory.core.engine.LotRotation
+import com.inventaux.inventory.core.engine.LotStatus
 import com.inventaux.inventory.core.engine.Margin
 import com.inventaux.inventory.core.engine.StockAlertKind
 import com.inventaux.inventory.core.engine.StockState
 import com.inventaux.inventory.core.model.DeviceId
 import com.inventaux.inventory.core.model.MeasureUnit
+import com.inventaux.inventory.core.model.Money
 import com.inventaux.inventory.core.model.Movement
 import com.inventaux.inventory.core.model.MovementType
 import com.inventaux.inventory.core.model.Product
 import com.inventaux.inventory.core.model.ProductId
+import com.inventaux.inventory.core.model.Quantity
 
 /** Producto con su categoría y su stock calculado. */
 data class ProductWithStock(
@@ -52,3 +56,24 @@ data class InventorySummary(
     val alerts: List<ProductAlert>,
     val margins: List<ProductMargin>,
 )
+
+/** Existencias de un producto repartidas por ubicación, con el seguimiento de cada lote. */
+data class ProductLots(
+    val storage: Quantity,
+    val display: Quantity,
+    val lots: List<LotRotation>,
+)
+
+/** Una fila de la pantalla de rotación: el producto y sus lotes. */
+data class ProductRotation(
+    val item: ProductWithStock,
+    val lots: ProductLots,
+) {
+    /** Lotes que ya no se venden bien o que nunca se exhibieron. */
+    val problemLots: List<LotRotation>
+        get() = lots.lots.filter { it.status == LotStatus.SLOW || it.status == LotStatus.STUCK_IN_STORAGE }
+
+    /** Costo de la mercancía que sigue sin venderse en esos lotes. */
+    val tiedCapital: Money
+        get() = problemLots.fold(Money.ZERO) { acc, lot -> acc + (lot.tiedCapital ?: Money.ZERO) }
+}

@@ -23,6 +23,7 @@ import com.inventaux.inventory.core.model.MovementType
 import com.inventaux.inventory.core.model.Product
 import com.inventaux.inventory.core.model.ProductId
 import com.inventaux.inventory.core.model.Quantity
+import com.inventaux.inventory.core.model.StockLocation
 
 internal fun MovementEntity.toModel() = Movement(
     id = MovementId(id),
@@ -37,6 +38,8 @@ internal fun MovementEntity.toModel() = Movement(
     note = note,
     occurredAt = occurredAt,
     correctsId = correctsId?.let(::MovementId),
+    location = location?.let(StockLocation::valueOf),
+    deliveredOn = deliveredOn,
     prevHash = prevHash,
     hash = hash,
 )
@@ -56,6 +59,8 @@ internal fun Movement.toEntity() = MovementEntity(
     prevHash = prevHash,
     hash = hash,
     correctsId = correctsId?.value,
+    location = location?.name,
+    deliveredOn = deliveredOn,
 )
 
 internal fun ProductEntity.toModel() = Product(
@@ -68,6 +73,7 @@ internal fun ProductEntity.toModel() = Product(
     salePrice = Money(salePrice),
     minStock = Quantity(minStock),
     archived = archived,
+    sellsFromStorage = sellsFromStorage,
     createdAt = createdAt,
     updatedAt = updatedAt,
     updatedBy = DeviceId(updatedBy),
@@ -83,6 +89,7 @@ internal fun Product.toEntity() = ProductEntity(
     salePrice = salePrice.cents,
     minStock = minStock.milli,
     archived = archived,
+    sellsFromStorage = sellsFromStorage,
     createdAt = createdAt,
     updatedAt = updatedAt,
     updatedBy = updatedBy.value,

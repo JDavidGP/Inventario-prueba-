@@ -18,7 +18,7 @@ object MovementHashing {
      * Serialización canónica: cada campo como `longitud:valor`, para que ningún valor
      * (por ejemplo una nota con separadores) pueda hacerse pasar por otro campo.
      */
-    fun canonical(m: Movement): String = listOf(
+    fun canonical(m: Movement): String = (listOf(
         m.id.value,
         m.deviceId.value,
         m.deviceSeq.toString(),
@@ -32,7 +32,14 @@ object MovementHashing {
         m.occurredAt.toString(),
         m.correctsId?.value,
         m.prevHash,
-    ).joinToString(separator = "") { value -> if (value == null) "-;" else "${value.length}:$value;" }
+    ) + legacyCompatibleExtras(m)).joinToString(separator = "") { value -> if (value == null) "-;" else "${value.length}:$value;" }
+
+    /**
+     * Campos de lotes (ubicación y fecha de entrega). Solo entran en el hash si tienen valor, para que
+     * los movimientos anteriores a los lotes conserven el mismo hash y la cadena siga válida.
+     */
+    private fun legacyCompatibleExtras(m: Movement): List<String?> =
+        if (m.location == null && m.deliveredOn == null) emptyList() else listOf(m.location?.name, m.deliveredOn?.toString())
 
     fun compute(m: Movement): String {
         val digest = MessageDigest.getInstance("SHA-256").digest(canonical(m).toByteArray(Charsets.UTF_8))

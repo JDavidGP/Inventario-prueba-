@@ -126,6 +126,10 @@ fun ProductEditScreen(
                     Text(stringResource(R.string.edit_generate_barcode))
                 }
             }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = state.sellsFromStorage, onCheckedChange = viewModel::onSellsFromStorage)
+                Text(stringResource(R.string.edit_sells_from_storage))
+            }
             ErrorText(state.error.generalMessage(fields))
             Button(onClick = viewModel::save, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(CoreR.string.action_save))

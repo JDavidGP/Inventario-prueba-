@@ -10,6 +10,7 @@ import com.inventaux.inventory.core.domain.repository.MovementRepository
 import com.inventaux.inventory.core.domain.repository.ProductRepository
 import com.inventaux.inventory.core.domain.repository.TimeProvider
 import com.inventaux.inventory.core.engine.InventoryEngine
+import com.inventaux.inventory.core.engine.LotEngine
 import com.inventaux.inventory.core.model.Money
 import com.inventaux.inventory.core.model.Movement
 import com.inventaux.inventory.core.model.MovementId
@@ -17,8 +18,11 @@ import com.inventaux.inventory.core.model.MovementReason
 import com.inventaux.inventory.core.model.MovementType
 import com.inventaux.inventory.core.model.ProductId
 import com.inventaux.inventory.core.model.Quantity
+import com.inventaux.inventory.core.model.StockLocation
+import com.inventaux.inventory.core.validation.Field
 import com.inventaux.inventory.core.validation.MovementHashing
 import com.inventaux.inventory.core.validation.MovementRules
+import com.inventaux.inventory.core.validation.ValidationError
 import com.inventaux.inventory.core.validation.ValidationResult
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -36,6 +40,10 @@ internal data class MovementDraft(
     val unitPrice: Money? = null,
     val note: String? = null,
     val correctsId: MovementId? = null,
+    /** Ubicación: dónde llega una entrada, de dónde sale una salida o a dónde va un traslado. */
+    val location: StockLocation? = null,
+    /** Fecha de entrega de una entrada (día calendario, medianoche UTC en milisegundos). */
+    val deliveredOn: Long? = null,
 )
 
 /**
@@ -60,9 +68,29 @@ class MovementRecorder @Inject constructor(
         val product = products.byId(draft.productId) ?: return failure(DomainError.NotFound)
         if (product.archived && draft.reason != MovementReason.CORRECTION) return failure(DomainError.ProductArchived)
 
+        val now = time.now()
+        // Una salida sale de exhibición, o del almacén si el producto se vende directo de ahí.
+        val location = draft.location ?: if (draft.type == MovementType.OUT) {
+            if (product.sellsFromStorage) StockLocation.STORAGE else StockLocation.DISPLAY
+        } else {
+            null
+        }
+        if (draft.deliveredOn != null && draft.deliveredOn > now + MAX_FUTURE_DELIVERY_MS) {
+            return failure(DomainError.Invalid(listOf(ValidationError.Inconsistent(Field.DELIVERY_DATE))))
+        }
+
         val current = movements.stockOf(draft.productId)
         if (draft.quantity.isNegative && (current.quantity + draft.quantity).isNegative) {
             return failure(DomainError.InsufficientStock(available = current.quantity, requested = -draft.quantity))
+        }
+        // Salidas y traslados solo pueden usar lo que hay en su ubicación de origen.
+        if (draft.correctsId == null && location != null &&
+            (draft.type == MovementType.OUT || draft.type == MovementType.TRANSFER)
+        ) {
+            val source = if (draft.type == MovementType.OUT) location else other(location)
+            val requested = if (draft.type == MovementType.OUT) -draft.quantity else draft.quantity
+            val available = LotEngine.replay(movements.movementsFor(draft.productId)).quantityAt(source)
+            if (requested > available) return failure(DomainError.InsufficientStockAt(source, available, requested))
         }
 
         val last = movements.lastOfDevice(self.id)
@@ -78,8 +106,10 @@ class MovementRecorder @Inject constructor(
                 unitCost = draft.unitCost,
                 unitPrice = draft.unitPrice,
                 note = draft.note,
-                occurredAt = time.now(),
+                occurredAt = now,
                 correctsId = draft.correctsId,
+                location = location,
+                deliveredOn = draft.deliveredOn,
                 prevHash = last?.hash ?: MovementHashing.GENESIS,
             ),
         )
@@ -97,5 +127,13 @@ class MovementRecorder @Inject constructor(
         }
         movements.append(movement, newState)
         success(movement)
+    }
+
+    private fun other(location: StockLocation) =
+        if (location == StockLocation.STORAGE) StockLocation.DISPLAY else StockLocation.STORAGE
+
+    private companion object {
+        /** Tolerancia para fechas de entrega: hasta un día adelante por diferencias de zona horaria. */
+        const val MAX_FUTURE_DELIVERY_MS = 86_400_000L
     }
 }

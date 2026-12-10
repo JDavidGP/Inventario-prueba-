@@ -26,10 +26,13 @@ object DatabaseIntegrity {
         """
         CREATE TRIGGER IF NOT EXISTS movement_check BEFORE INSERT ON movement
         WHEN NEW.quantity = 0
-          OR NEW.type NOT IN ('IN', 'OUT', 'ADJ')
-          OR NEW.reason NOT IN ('PURCHASE', 'RETURN', 'SALE', 'LOSS', 'COUNT', 'CORRECTION')
+          OR NEW.type NOT IN ('IN', 'OUT', 'ADJ', 'TRANSFER')
+          OR NEW.reason NOT IN ('PURCHASE', 'RETURN', 'SALE', 'LOSS', 'COUNT', 'RELOCATE', 'CORRECTION')
           OR (NEW.type = 'IN' AND NEW.quantity < 0)
           OR (NEW.type = 'OUT' AND NEW.quantity > 0)
+          OR (NEW.type = 'TRANSFER' AND (NEW.quantity < 0 OR NEW.location IS NULL))
+          OR (NEW.location IS NOT NULL AND NEW.location NOT IN ('STORAGE', 'DISPLAY'))
+          OR (NEW.delivered_on IS NOT NULL AND NEW.type <> 'IN')
           OR NEW.device_seq < 1
           OR (NEW.unit_cost IS NOT NULL AND NEW.unit_cost < 0)
           OR (NEW.unit_price IS NOT NULL AND NEW.unit_price < 0)
@@ -82,5 +85,20 @@ object DatabaseIntegrity {
         }
     }
 
-    val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /**
+     * v2 → v3: almacén, exhibición y lotes. Movimientos con ubicación y fecha de entrega, traslados y productos
+     * que se venden desde el almacén. Los movimientos existentes quedan sin ubicación (cuentan como exhibición)
+     * y conservan su hash. Se recrea movement_check para aceptar traslados.
+     */
+    val MIGRATION_2_3 = object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE `movement` ADD COLUMN `location` TEXT")
+            db.execSQL("ALTER TABLE `movement` ADD COLUMN `delivered_on` INTEGER")
+            db.execSQL("ALTER TABLE `product` ADD COLUMN `sells_from_storage` INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("DROP TRIGGER IF EXISTS movement_check")
+            installTriggers(db)
+        }
+    }
+
+    val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

@@ -18,6 +18,7 @@ object MovementRules {
                 MovementType.IN -> qty.isPositive
                 MovementType.OUT -> qty.isNegative
                 MovementType.ADJ -> !qty.isZero
+                MovementType.TRANSFER -> qty.isPositive
             }
             if (!signOk) add(ValidationError.Inconsistent(Field.QUANTITY))
             if (movement.reason == MovementReason.PURCHASE && movement.unitCost == null) {
@@ -28,6 +29,9 @@ object MovementRules {
             }
             movement.unitCost?.let { if (it.cents < 0) add(ValidationError.Negative(Field.UNIT_COST)) }
             movement.unitPrice?.let { if (it.cents < 0) add(ValidationError.Negative(Field.UNIT_PRICE)) }
+            // Traslado: el destino es obligatorio. Entrada nueva: solo llega al almacén o a exhibición.
+            if (movement.type == MovementType.TRANSFER && movement.location == null) add(ValidationError.Required(Field.LOCATION))
+            if (movement.deliveredOn != null && movement.type != MovementType.IN) add(ValidationError.Inconsistent(Field.DELIVERY_DATE))
             if (movement.deviceSeq < 1) add(ValidationError.InvalidFormat(Field.MOVEMENT))
             if ((movement.correctsId != null) != (movement.reason == MovementReason.CORRECTION)) {
                 add(ValidationError.Inconsistent(Field.REASON))

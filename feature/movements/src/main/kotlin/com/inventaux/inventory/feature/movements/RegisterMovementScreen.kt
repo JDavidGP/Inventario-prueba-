@@ -1,5 +1,16 @@
 package com.inventaux.inventory.feature.movements
 
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.inventaux.inventory.core.domain.model.ProductLots
+import com.inventaux.inventory.core.model.StockLocation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,7 +76,8 @@ fun RegisterMovementScreen(viewModel: RegisterMovementViewModel = hiltViewModel(
             if (item == null) {
                 ProductPicker(query, results, state.notFound, viewModel)
             } else {
-                SelectedProduct(item, currency, onChange = viewModel::clearSelection)
+                val lots by viewModel.lots.collectAsStateWithLifecycle()
+                SelectedProduct(item, currency, lots, onChange = viewModel::clearSelection)
                 MovementForm(item, state, viewModel)
             }
         }
@@ -102,20 +114,30 @@ private fun ProductPicker(query: String, results: List<ProductWithStock>, notFou
 }
 
 @Composable
-private fun SelectedProduct(item: ProductWithStock, currency: String?, onChange: () -> Unit) {
+private fun SelectedProduct(item: ProductWithStock, currency: String?, lots: ProductLots?, onChange: () -> Unit) {
     SectionCard(item.product.name) {
         Text("${item.product.code} · ${Formatters.money(item.product.salePrice, currency)}")
         Text(
             stringResource(R.string.register_current_stock, Formatters.quantity(item.stock.quantity, item.product.unit)),
             style = MaterialTheme.typography.titleMedium,
         )
+        lots?.let {
+            Text(
+                stringResource(
+                    R.string.register_stock_split,
+                    Formatters.quantity(it.storage, item.product.unit),
+                    Formatters.quantity(it.display, item.product.unit),
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
         TextButton(onClick = onChange) { Text(stringResource(R.string.register_change_product)) }
     }
 }
 
 @Composable
 private fun MovementForm(item: ProductWithStock, state: RegisterUiState, viewModel: RegisterMovementViewModel) {
-    val types = listOf(MovementType.IN, MovementType.OUT)
+    val types = listOf(MovementType.IN, MovementType.OUT, MovementType.TRANSFER)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         types.forEachIndexed { index, type ->
             SegmentedButton(
@@ -123,16 +145,35 @@ private fun MovementForm(item: ProductWithStock, state: RegisterUiState, viewMod
                 onClick = { viewModel.onType(type) },
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = types.size),
             ) {
-                Text(stringResource(if (type == MovementType.IN) R.string.register_entry else R.string.register_exit))
+                Text(
+                    stringResource(
+                        when (type) {
+                            MovementType.IN -> R.string.register_entry
+                            MovementType.OUT -> R.string.register_exit
+                            else -> R.string.register_transfer
+                        },
+                    ),
+                )
             }
         }
     }
-    val reasons = if (state.type == MovementType.IN) {
-        listOf(MovementReason.PURCHASE, MovementReason.RETURN)
+    if (state.type == MovementType.TRANSFER) {
+        Text(stringResource(R.string.register_transfer_to), style = MaterialTheme.typography.labelLarge)
+        ChoiceChips(
+            options = listOf(StockLocation.DISPLAY, StockLocation.STORAGE),
+            selected = state.transferTo,
+            onSelect = viewModel::onTransferTo,
+            label = { stringResource(it.labelRes()) },
+        )
+        Text(stringResource(R.string.register_transfer_help), style = MaterialTheme.typography.bodyMedium)
     } else {
-        listOf(MovementReason.SALE, MovementReason.LOSS)
+        val reasons = if (state.type == MovementType.IN) {
+            listOf(MovementReason.PURCHASE, MovementReason.RETURN)
+        } else {
+            listOf(MovementReason.SALE, MovementReason.LOSS)
+        }
+        ChoiceChips(reasons, state.reason, viewModel::onReason, label = { stringResource(it.labelRes()) })
     }
-    ChoiceChips(reasons, state.reason, viewModel::onReason, label = { stringResource(it.labelRes()) })
 
     FormField(
         value = state.quantity,
@@ -158,7 +199,12 @@ private fun MovementForm(item: ProductWithStock, state: RegisterUiState, viewMod
             },
             keyboardType = KeyboardType.Decimal,
         )
-    } else if (state.reason == MovementReason.SALE) {
+        DeliveryDateField(state.deliveryDate ?: todayUtcMidnight(), viewModel::onDeliveryDate, state.error.messageFor(Field.DELIVERY_DATE))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = state.toDisplay, onCheckedChange = viewModel::onToDisplay)
+            Text(stringResource(R.string.register_to_display))
+        }
+    } else if (state.type == MovementType.OUT && state.reason == MovementReason.SALE) {
         FormField(
             value = state.unitPrice.ifEmpty { Formatters.moneyInput(item.product.salePrice) },
             onValueChange = viewModel::onUnitPrice,
@@ -173,20 +219,63 @@ private fun MovementForm(item: ProductWithStock, state: RegisterUiState, viewMod
         label = stringResource(CoreR.string.field_note),
         error = state.error.messageFor(Field.NOTE),
     )
-    ErrorText(state.error.generalMessage(setOf(Field.QUANTITY, Field.UNIT_COST, Field.UNIT_PRICE, Field.NOTE)))
+    ErrorText(state.error.generalMessage(setOf(Field.QUANTITY, Field.UNIT_COST, Field.UNIT_PRICE, Field.NOTE, Field.DELIVERY_DATE)))
     state.lastRegistered?.let { m ->
         Text(
-            stringResource(
-                R.string.register_done,
-                stringResource(m.reason.labelRes()),
-                Formatters.signedQuantity(m.quantity, item.product.unit),
-                item.product.name,
-                Formatters.quantity(item.stock.quantity, item.product.unit),
-            ),
+            if (m.type == MovementType.TRANSFER) {
+                stringResource(
+                    R.string.register_done_transfer,
+                    Formatters.quantity(m.quantity, item.product.unit),
+                    item.product.name,
+                    stringResource((m.location ?: StockLocation.DISPLAY).labelRes()).lowercase(),
+                )
+            } else {
+                stringResource(
+                    R.string.register_done,
+                    stringResource(m.reason.labelRes()),
+                    Formatters.signedQuantity(m.quantity, item.product.unit),
+                    item.product.name,
+                    Formatters.quantity(item.stock.quantity, item.product.unit),
+                )
+            },
             color = MaterialTheme.colorScheme.primary,
         )
     }
     Button(onClick = viewModel::register, enabled = !state.saving, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(if (state.type == MovementType.IN) R.string.register_submit_entry else R.string.register_submit_exit))
+        Text(
+            stringResource(
+                when (state.type) {
+                    MovementType.IN -> R.string.register_submit_entry
+                    MovementType.TRANSFER -> R.string.register_submit_transfer
+                    else -> R.string.register_submit_exit
+                },
+            ),
+        )
+    }
+}
+
+/** Fecha de entrega: muestra el día y abre un calendario para cambiarlo. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DeliveryDateField(selected: Long, onSelected: (Long) -> Unit, error: String?) {
+    var open by remember { mutableStateOf(false) }
+    Column {
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.register_delivery, Formatters.calendarDate(selected)))
+        }
+        ErrorText(error)
+    }
+    if (open) {
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = selected)
+        DatePickerDialog(
+            onDismissRequest = { open = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let(onSelected)
+                    open = false
+                }) { Text(stringResource(CoreR.string.action_confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(CoreR.string.action_cancel)) } },
+        ) { DatePicker(state = pickerState) }
     }
 }

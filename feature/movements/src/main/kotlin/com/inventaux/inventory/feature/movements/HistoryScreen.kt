@@ -64,7 +64,7 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                 },
             )
             ChoiceChips(
-                options = listOf(null, MovementType.IN, MovementType.OUT, MovementType.ADJ),
+                options = listOf(null, MovementType.IN, MovementType.OUT, MovementType.ADJ, MovementType.TRANSFER),
                 selected = filters.type,
                 onSelect = viewModel::onType,
                 label = { type -> if (type == null) stringResource(R.string.history_all) else stringResource(type.labelRes()) },
@@ -138,14 +138,22 @@ private fun HistoryRow(
     val m = entry.movement
     val whenText = Formatters.dateTime(m.occurredAt)
     val tabletText = "${entry.deviceLetter} · #${m.deviceSeq}"
-    val typeText = "${stringResource(m.type.labelRes())} · ${stringResource(m.reason.labelRes())}"
+    val isTransfer = m.type == MovementType.TRANSFER
+    val place = m.location?.let { stringResource(it.labelRes()) }
+    val typeText = when {
+        isTransfer -> stringResource(R.string.history_to, stringResource(m.type.labelRes()), place.orEmpty().lowercase())
+        place != null -> "${stringResource(m.type.labelRes())} · ${stringResource(m.reason.labelRes())} · $place"
+        else -> "${stringResource(m.type.labelRes())} · ${stringResource(m.reason.labelRes())}"
+    }
+    val quantityText = if (isTransfer) Formatters.quantity(m.quantity, entry.unit) else Formatters.signedQuantity(m.quantity, entry.unit)
     val detail = listOfNotNull(
+        m.deliveredOn?.let { stringResource(R.string.history_delivered, Formatters.calendarDate(it)) },
         m.unitCost?.let { stringResource(R.string.history_cost, Formatters.money(it, currency)) },
         m.unitPrice?.let { stringResource(R.string.history_price, Formatters.money(it, currency)) },
         m.correctsId?.let { id -> seqById[id]?.let { stringResource(R.string.history_corrects, it.toInt()) } },
         m.note,
     ).joinToString(" · ")
-    val quantityColor = if (m.quantity.milli > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val quantityColor = if (isTransfer) MaterialTheme.colorScheme.onSurface else if (m.quantity.milli > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
     val action: @Composable () -> Unit = {
         when {
             entry.corrected -> StatusBadge(stringResource(R.string.history_corrected), MaterialTheme.colorScheme.onSurfaceVariant)
@@ -158,7 +166,7 @@ private fun HistoryRow(
         Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(entry.productName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text(Formatters.signedQuantity(m.quantity, entry.unit), style = MaterialTheme.typography.titleMedium, color = quantityColor)
+                Text(quantityText, style = MaterialTheme.typography.titleMedium, color = quantityColor)
             }
             Text("${entry.productCode} · $typeText", style = MaterialTheme.typography.bodyMedium)
             Text("$whenText · $tabletText", style = MaterialTheme.typography.bodySmall)
@@ -185,7 +193,7 @@ private fun HistoryRow(
             if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall)
         }
         Text(
-            Formatters.signedQuantity(m.quantity, entry.unit),
+            quantityText,
             style = MaterialTheme.typography.titleMedium,
             color = quantityColor,
             modifier = Modifier.weight(0.9f),

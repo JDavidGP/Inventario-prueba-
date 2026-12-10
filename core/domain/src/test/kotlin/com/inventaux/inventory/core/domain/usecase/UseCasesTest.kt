@@ -11,7 +11,9 @@ import com.inventaux.inventory.core.model.Movement
 import com.inventaux.inventory.core.model.MovementReason
 import com.inventaux.inventory.core.model.MovementType
 import com.inventaux.inventory.core.model.Product
+import com.inventaux.inventory.core.model.ProductId
 import com.inventaux.inventory.core.model.Quantity
+import com.inventaux.inventory.core.model.StockLocation
 import com.inventaux.inventory.core.validation.Barcodes
 import com.inventaux.inventory.core.validation.Field
 import com.inventaux.inventory.core.validation.MovementHashing
@@ -46,7 +48,11 @@ class UseCasesTest : FunSpec({
         RegisterProductUseCase(w.products, w.categories, w.business, w.ids, w.clock)(
             ProductForm("Agua 600 ml", cat.id, unit, Money(1_500), Quantity.units(5), barcode, generate),
         ).get()
-    fun entry() = RegisterEntryUseCase(recorder)
+    /** Entrada que llega directo a exhibición, para probar ventas sin trasladar primero. */
+    fun entry() = object {
+        suspend operator fun invoke(id: ProductId, quantity: Quantity, reason: MovementReason, cost: Money?) =
+            RegisterEntryUseCase(recorder)(id, quantity, reason, cost, arriveAt = StockLocation.DISPLAY)
+    }
     fun exit() = RegisterExitUseCase(recorder)
 
     beforeTest {
@@ -207,9 +213,92 @@ class UseCasesTest : FunSpec({
             setup(); val p = product(category())
             entry()(p.id, Quantity.units(10), MovementReason.PURCHASE, Money(100)).get()
             val count = CountStockUseCase(w.movements, recorder)
-            count(p.id, Quantity.units(7)).get()!!.quantity shouldBe Quantity.units(-3)
+            count(p.id, Quantity.units(7), StockLocation.DISPLAY).get()!!.quantity shouldBe Quantity.units(-3)
             w.movements.stockOf(p.id).quantity shouldBe Quantity.units(7)
-            count(p.id, Quantity.units(7)).get().shouldBeNull()
+            count(p.id, Quantity.units(7), StockLocation.DISPLAY).get().shouldBeNull()
+        }
+    }
+
+    context("almacén, exhibición y lotes (E4-8 a E4-10, E3-6)") {
+        val day = 86_400_000L
+
+        beforeTest { w.clock.now = 10 * day }
+
+        test("la entrada llega al almacén con su fecha de entrega y no se puede vender hasta exhibirla") {
+            setup(); val p = product(category())
+            val delivered = 5 * day
+            val m = RegisterEntryUseCase(recorder)(p.id, Quantity.units(10), MovementReason.PURCHASE, Money(500), deliveredOn = delivered).get()
+            m.location shouldBe StockLocation.STORAGE
+            m.deliveredOn shouldBe delivered
+            val blocked = exit()(p.id, Quantity.units(1), MovementReason.SALE, Money(900)).error()
+            blocked.shouldBeInstanceOf<DomainError.InsufficientStockAt>()
+        }
+
+        test("un traslado pasa mercancía a exhibición sin cambiar el stock total") {
+            setup(); val p = product(category())
+            RegisterEntryUseCase(recorder)(p.id, Quantity.units(10), MovementReason.PURCHASE, Money(500)).get()
+            val transfer = TransferStockUseCase(recorder)
+            transfer(p.id, Quantity.units(4), StockLocation.DISPLAY).get()
+            w.movements.stockOf(p.id).quantity shouldBe Quantity.units(10)
+            exit()(p.id, Quantity.units(3), MovementReason.SALE, Money(900)).get()
+            val lots = ObserveProductLotsUseCase(w.products, w.movements, w.clock)(p.id).first()
+            lots.storage shouldBe Quantity.units(6)
+            lots.display shouldBe Quantity.units(1)
+            lots.lots.single().lot.sold shouldBe Quantity.units(3)
+        }
+
+        test("no se traslada más de lo que hay en el origen") {
+            setup(); val p = product(category())
+            RegisterEntryUseCase(recorder)(p.id, Quantity.units(2), MovementReason.PURCHASE, Money(500)).get()
+            TransferStockUseCase(recorder)(p.id, Quantity.units(3), StockLocation.DISPLAY).error()
+                .shouldBeInstanceOf<DomainError.InsufficientStockAt>()
+            TransferStockUseCase(recorder)(p.id, Quantity.units(1), StockLocation.STORAGE).error()
+                .shouldBeInstanceOf<DomainError.InsufficientStockAt>()
+        }
+
+        test("un producto que se vende desde el almacén no necesita exhibición") {
+            setup(); val cat = category()
+            val p = RegisterProductUseCase(w.products, w.categories, w.business, w.ids, w.clock)(
+                ProductForm("Cemento", cat.id, MeasureUnit.UND, Money(9_000), Quantity.ZERO, sellsFromStorage = true),
+            ).get()
+            RegisterEntryUseCase(recorder)(p.id, Quantity.units(10), MovementReason.PURCHASE, Money(7_000)).get()
+            exit()(p.id, Quantity.units(4), MovementReason.SALE, Money(9_000)).get().location shouldBe StockLocation.STORAGE
+        }
+
+        test("la fecha de entrega no puede estar en el futuro lejano") {
+            setup(); val p = product(category())
+            RegisterEntryUseCase(recorder)(
+                p.id, Quantity.units(1), MovementReason.PURCHASE, Money(500), deliveredOn = w.clock.now() + 30 * day,
+            ).error().shouldBeInstanceOf<DomainError.Invalid>()
+        }
+
+        test("el conteo se hace por ubicación") {
+            setup(); val p = product(category())
+            RegisterEntryUseCase(recorder)(p.id, Quantity.units(10), MovementReason.PURCHASE, Money(500)).get()
+            TransferStockUseCase(recorder)(p.id, Quantity.units(4), StockLocation.DISPLAY).get()
+            val count = CountStockUseCase(w.movements, recorder)
+            count(p.id, Quantity.units(3), StockLocation.DISPLAY).get()!!.quantity shouldBe Quantity.units(-1)
+            count(p.id, Quantity.units(6), StockLocation.STORAGE).get().shouldBeNull()
+            w.movements.stockOf(p.id).quantity shouldBe Quantity.units(9)
+        }
+
+        test("un traslado equivocado se corrige con el traslado contrario") {
+            setup(); val p = product(category())
+            RegisterEntryUseCase(recorder)(p.id, Quantity.units(10), MovementReason.PURCHASE, Money(500)).get()
+            val t = TransferStockUseCase(recorder)(p.id, Quantity.units(4), StockLocation.DISPLAY).get()
+            val fix = CorrectMovementUseCase(w.movements, recorder)(t.id).get()
+            fix.type shouldBe MovementType.TRANSFER
+            val lots = ObserveProductLotsUseCase(w.products, w.movements, w.clock)(p.id).first()
+            lots.storage shouldBe Quantity.units(10)
+            lots.display shouldBe Quantity.ZERO
+        }
+
+        test("la rotación lista los lotes de los productos con mercancía") {
+            setup(); val p = product(category())
+            RegisterEntryUseCase(recorder)(p.id, Quantity.units(10), MovementReason.PURCHASE, Money(500), arriveAt = StockLocation.DISPLAY).get()
+            product(category("LIM", "Limpieza")) // sin movimientos: no aparece
+            val report = ObserveRotationUseCase(w.products, w.movements, w.clock)().first()
+            report.map { it.item.product.id } shouldBe listOf(p.id)
         }
     }
 

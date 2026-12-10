@@ -42,7 +42,7 @@ abstract class InventoryDatabase : RoomDatabase() {
     abstract fun movementDao(): MovementDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val NAME = "inventory.db"
 
         fun create(context: Context): InventoryDatabase =

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +28,7 @@ import com.inventaux.inventory.core.ui.format.Formatters
 
 /** Valor del inventario, ganancia potencial, alertas y márgenes (E3-3, E3-5). */
 @Composable
-fun SummaryScreen(onOpenProduct: (ProductId) -> Unit, viewModel: SummaryViewModel = hiltViewModel()) {
+fun SummaryScreen(onOpenProduct: (ProductId) -> Unit, onOpenRotation: () -> Unit, viewModel: SummaryViewModel = hiltViewModel()) {
     val summary by viewModel.summary.collectAsStateWithLifecycle()
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val s = summary ?: return
@@ -37,6 +38,9 @@ fun SummaryScreen(onOpenProduct: (ProductId) -> Unit, viewModel: SummaryViewMode
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
+        OutlinedButton(onClick = onOpenRotation, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.summary_open_rotation))
+        }
         AdaptiveRow(
             compactColumns = 2,
             items = listOf(

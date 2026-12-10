@@ -1,6 +1,6 @@
 # Diseño: almacén, exhibición y seguimiento por lote
 
-> Estado: propuesta (2026-12-10), pedida por David tras probar la beta 1. Decisión de David: las fechas van **por cada entrega (lote)**. Aún no está implementada.
+> Estado: implementado en la rama del PR 4 (2026-12-10), pedido por David tras probar la beta 1. Decisiones de David: las fechas van **por cada entrega (lote)**; las ventas salen del lote más antiguo; no hacen falta más ubicaciones que almacén y exhibición; "se vende desde almacén" es una opción por producto. Objetivo del negocio: vender lo antiguo que no rindió para dar lugar a producto nuevo y distinto.
 
 ## 1. Qué se quiere
 
@@ -82,8 +82,12 @@ Listas:
 | E3-6 | Como dueño, quiero ver por producto y lote lo que hay en almacén y en exhibición. | M |
 | E10-4 | Como dueño, quiero ver cuánto tarda en venderse cada lote y cuáles no se mueven. | M |
 
-## 7. Preguntas abiertas
+## 7. Decisiones (antes preguntas abiertas)
 
-1. ¿La salida debe poder elegir el lote a mano, o basta PEPS? (Propuesta: PEPS.)
-2. ¿Hace falta ver varias ubicaciones de almacén (bodega, estante)? (Propuesta: no por ahora; solo almacén y exhibición.)
-3. ¿Los productos sin exhibición (por ejemplo materiales que se venden directo del almacén) deben poder vender desde almacén? (Propuesta: opción por producto "se vende desde almacén".)
+1. Las salidas descuentan del lote más antiguo (PEPS). Decidido.
+2. Solo hay dos ubicaciones: almacén y exhibición. Decidido.
+3. Un producto puede marcarse "se vende directo del almacén" (opción por producto). Decidido.
+
+## 8. Cómo se usa para decidir qué liquidar
+
+La pantalla Rotación (Resumen → Ver rotación) separa lo que no se mueve de lo que se vende y suma el costo de la mercancía detenida en lotes lentos. Con eso se decide qué liquidar o rebajar para liberar dinero y espacio. Los plazos (30 días y 50 % vendido) están en `RotationPolicy` y pueden volverse configurables.

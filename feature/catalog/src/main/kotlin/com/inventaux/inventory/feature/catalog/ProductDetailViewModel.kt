@@ -5,12 +5,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.inventaux.inventory.core.domain.model.DomainError
 import com.inventaux.inventory.core.domain.model.Outcome
+import com.inventaux.inventory.core.domain.model.ProductLots
 import com.inventaux.inventory.core.domain.model.ProductWithStock
 import com.inventaux.inventory.core.domain.usecase.CountStockUseCase
 import com.inventaux.inventory.core.domain.usecase.ObserveBusinessSettingsUseCase
+import com.inventaux.inventory.core.domain.usecase.ObserveProductLotsUseCase
 import com.inventaux.inventory.core.domain.usecase.ObserveProductUseCase
 import com.inventaux.inventory.core.domain.usecase.SetProductArchivedUseCase
 import com.inventaux.inventory.core.model.Quantity
+import com.inventaux.inventory.core.model.StockLocation
 import com.inventaux.inventory.core.validation.FieldValidators
 import com.inventaux.inventory.core.validation.ValidationResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,12 +39,15 @@ data class CountUiState(
     val saving: Boolean = false,
     val error: DomainError? = null,
     val result: CountResult? = null,
+    /** Dónde se contó: almacén o exhibición. */
+    val location: StockLocation = StockLocation.DISPLAY,
 )
 
 @HiltViewModel
 class ProductDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     observeProduct: ObserveProductUseCase,
+    observeLots: ObserveProductLotsUseCase,
     observeSettings: ObserveBusinessSettingsUseCase,
     private val setArchived: SetProductArchivedUseCase,
     private val countStock: CountStockUseCase,
@@ -49,6 +55,9 @@ class ProductDetailViewModel @Inject constructor(
     val productId = ProductId(checkNotNull(savedStateHandle.get<String>(PRODUCT_ID_ARG)))
 
     val product: StateFlow<ProductWithStock?> = observeProduct(productId)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val lots: StateFlow<ProductLots?> = observeLots(productId)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val currency: StateFlow<String?> = observeSettings().map { it?.currency }
@@ -65,6 +74,7 @@ class ProductDetailViewModel @Inject constructor(
     }
 
     fun onCounted(value: String) = _count.update { it.copy(counted = value, result = null, error = null) }
+    fun onCountLocation(location: StockLocation) = _count.update { it.copy(location = location, result = null, error = null) }
 
     fun applyCount() {
         val item = product.value ?: return
@@ -77,10 +87,13 @@ class ProductDetailViewModel @Inject constructor(
         }
         _count.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
-            when (val result = countStock(productId, parsed.valueOrNull!!)) {
+            when (val result = countStock(productId, parsed.valueOrNull!!, state.location)) {
                 is Outcome.Failure -> _count.update { it.copy(saving = false, error = result.error) }
                 is Outcome.Success -> _count.update {
-                    CountUiState(result = result.value?.let { m -> CountResult.Adjusted(m.quantity) } ?: CountResult.NoDifference)
+                    CountUiState(
+                        location = state.location,
+                        result = result.value?.let { m -> CountResult.Adjusted(m.quantity) } ?: CountResult.NoDifference,
+                    )
                 }
             }
         }

@@ -4,6 +4,15 @@
     <string name="movement_type_in">Entrada</string>
     <string name="movement_type_out">Salida</string>
     <string name="movement_type_adj">Ajuste</string>
+    <string name="movement_type_transfer">Traslado</string>
+    <string name="reason_relocate">Traslado entre almacén y exhibición</string>
+    <string name="location_storage">Almacén</string>
+    <string name="location_display">Exhibición</string>
+    <string name="lot_sold_out">Agotado</string>
+    <string name="lot_selling">Se vende</string>
+    <string name="lot_slow">No se mueve</string>
+    <string name="lot_in_storage">En almacén</string>
+    <string name="lot_stuck">Sin exhibir</string>
     <string name="reason_purchase">Compra</string>
     <string name="reason_return">Devolución</string>
     <string name="reason_sale">Venta</string>
@@ -38,6 +47,8 @@
     <string name="field_note">Nota</string>
     <string name="field_reason">Motivo</string>
     <string name="field_movement">Movimiento</string>
+    <string name="field_location">Ubicación</string>
+    <string name="field_delivery_date">Fecha de entrega</string>
 
     <!-- Errores de validación -->
     <string name="error_required">%1$s es obligatorio.</string>
@@ -60,6 +71,7 @@
     <string name="error_not_found">No se encontró el registro.</string>
     <string name="error_product_archived">El producto está archivado. Restáuralo para registrar movimientos.</string>
     <string name="error_insufficient_stock">Stock insuficiente: hay %1$s y se intenta sacar %2$s.</string>
+    <string name="error_insufficient_stock_at">No hay suficiente en %1$s: hay %2$s y se piden %3$s. Si la mercancía está en el otro lugar, trasládala primero.</string>
     <string name="error_already_corrected">Este movimiento ya fue corregido.</string>
     <string name="error_cannot_correct_correction">Una corrección no se puede corregir. Registra un movimiento nuevo.</string>
     <string name="error_unit_locked">No se puede cambiar la unidad de un producto que ya tiene movimientos.</string>

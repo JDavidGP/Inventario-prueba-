@@ -6,6 +6,7 @@ import com.inventaux.inventory.core.model.MovementId
 import com.inventaux.inventory.core.model.MovementReason
 import com.inventaux.inventory.core.model.MovementType
 import com.inventaux.inventory.core.model.Quantity
+import com.inventaux.inventory.core.model.StockLocation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -28,6 +29,18 @@ class MappersTest {
         assertNull(model.unitCost)
         assertEquals(MovementId("m-1"), model.correctsId)
         assertEquals(entity, model.toEntity())
+    }
+
+    @Test
+    fun mapsLocationAndDeliveryDate() {
+        val transfer = entity.copy(type = "TRANSFER", reason = "RELOCATE", quantity = 1_000, correctsId = null, location = "DISPLAY", deliveredOn = 86_400_000L)
+        val model = transfer.toModel()
+        assertEquals(MovementType.TRANSFER, model.type)
+        assertEquals(StockLocation.DISPLAY, model.location)
+        assertEquals(86_400_000L, model.deliveredOn)
+        assertEquals(Quantity.ZERO, model.stockDelta)
+        assertEquals(transfer, model.toEntity())
+        assertNull(entity.toModel().location)
     }
 
     @Test

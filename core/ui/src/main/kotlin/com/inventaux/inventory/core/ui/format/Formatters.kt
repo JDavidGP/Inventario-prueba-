@@ -7,6 +7,7 @@ import java.math.BigDecimal
 import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
@@ -51,6 +52,18 @@ object Formatters {
         }
         return format.format(BigDecimal.valueOf(basisPoints, 2)) + " %"
     }
+
+    /** Fecha de un día calendario guardado como medianoche UTC (fecha de entrega). */
+    fun calendarDate(utcMidnightMillis: Long): String =
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            .withLocale(Locale.getDefault())
+            .format(Instant.ofEpochMilli(utcMidnightMillis).atZone(ZoneOffset.UTC))
+
+    /** Fecha local de un instante (inicio de exhibición, agotado). */
+    fun date(epochMillis: Long): String =
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            .withLocale(Locale.getDefault())
+            .format(Instant.ofEpochMilli(epochMillis).atZone(ZoneId.systemDefault()))
 
     fun dateTime(epochMillis: Long): String =
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)

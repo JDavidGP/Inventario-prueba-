@@ -41,6 +41,7 @@ data class ProductEditUiState(
     val minStock: String = "0",
     val barcode: String = "",
     val generateBarcode: Boolean = false,
+    val sellsFromStorage: Boolean = false,
     val saving: Boolean = false,
     val error: DomainError? = null,
 )
@@ -79,6 +80,7 @@ class ProductEditViewModel @Inject constructor(
                     salePrice = Formatters.moneyInput(p.salePrice),
                     minStock = Formatters.quantityInput(p.minStock),
                     barcode = p.barcode.orEmpty(),
+                    sellsFromStorage = p.sellsFromStorage,
                 )
             }
         }
@@ -91,6 +93,7 @@ class ProductEditViewModel @Inject constructor(
     fun onMinStock(v: String) = _state.update { it.copy(minStock = v) }
     fun onBarcode(v: String) = _state.update { it.copy(barcode = v.trim()) }
     fun onGenerateBarcode(v: Boolean) = _state.update { it.copy(generateBarcode = v) }
+    fun onSellsFromStorage(v: Boolean) = _state.update { it.copy(sellsFromStorage = v) }
 
     fun save() {
         val s = _state.value
@@ -111,6 +114,7 @@ class ProductEditViewModel @Inject constructor(
             minStock = min.valueOrNull!!,
             barcode = s.barcode.ifBlank { null },
             generateBarcode = s.barcode.isBlank() && s.generateBarcode,
+            sellsFromStorage = s.sellsFromStorage,
         )
         _state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {

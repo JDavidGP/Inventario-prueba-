@@ -31,7 +31,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.inventaux.inventory.core.engine.InventoryEngine
 import com.inventaux.inventory.core.engine.InventoryValue
 import com.inventaux.inventory.core.engine.ValuationItem
+import com.inventaux.inventory.core.domain.model.ProductLots
+import com.inventaux.inventory.core.engine.LotRotation
+import com.inventaux.inventory.core.engine.LotStatus
+import com.inventaux.inventory.core.model.MeasureUnit
 import com.inventaux.inventory.core.model.ProductId
+import com.inventaux.inventory.core.model.StockLocation
+import androidx.compose.material3.HorizontalDivider
+import com.inventaux.inventory.core.ui.component.ChoiceChips
+import com.inventaux.inventory.core.ui.component.StatusBadge
 import com.inventaux.inventory.core.ui.R as CoreR
 import com.inventaux.inventory.core.ui.adaptive.AdaptiveRow
 import com.inventaux.inventory.core.ui.component.ErrorText
@@ -58,6 +66,7 @@ fun ProductDetailScreen(
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val count by viewModel.count.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
+    val lots by viewModel.lots.collectAsStateWithLifecycle()
     var confirmArchive by remember { mutableStateOf(false) }
 
     val current = item ?: return
@@ -105,9 +114,17 @@ fun ProductDetailScreen(
             } },
         ))
 
+        lots?.let { LotsCard(it, p.unit, p.sellsFromStorage) }
+
         if (!p.archived) {
             SectionCard(stringResource(R.string.count_title)) {
                 Text(stringResource(R.string.count_help), style = MaterialTheme.typography.bodyMedium)
+                ChoiceChips(
+                    options = listOf(StockLocation.DISPLAY, StockLocation.STORAGE),
+                    selected = count.location,
+                    onSelect = viewModel::onCountLocation,
+                    label = { stringResource(it.labelRes()) },
+                )
                 FormField(
                     value = count.counted,
                     onValueChange = viewModel::onCounted,
@@ -137,5 +154,67 @@ fun ProductDetailScreen(
             },
             dismissButton = { TextButton(onClick = { confirmArchive = false }) { Text(stringResource(CoreR.string.action_cancel)) } },
         )
+    }
+}
+
+/** Existencias por ubicación y seguimiento de cada lote: entrega, exhibición, agotado y ritmo de venta. */
+@Composable
+private fun LotsCard(lots: ProductLots, unit: MeasureUnit, sellsFromStorage: Boolean) {
+    SectionCard(stringResource(R.string.lots_title)) {
+        LabeledValue(stringResource(CoreR.string.location_storage), Formatters.quantity(lots.storage, unit))
+        if (!sellsFromStorage) {
+            LabeledValue(stringResource(CoreR.string.location_display), Formatters.quantity(lots.display, unit))
+        } else {
+            Text(stringResource(R.string.lots_sells_from_storage), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (lots.lots.isEmpty()) {
+            Text(stringResource(R.string.lots_empty), style = MaterialTheme.typography.bodyMedium)
+        }
+        lots.lots.forEach { LotRow(it, unit) }
+    }
+}
+
+@Composable
+internal fun LotRow(rotation: LotRotation, unit: MeasureUnit, modifier: Modifier = Modifier) {
+    val lot = rotation.lot
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        HorizontalDivider()
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.lot_delivered, Formatters.calendarDate(lot.deliveredOn)),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+            )
+            StatusBadge(
+                stringResource(rotation.status.labelRes()),
+                if (rotation.status == LotStatus.SLOW || rotation.status == LotStatus.STUCK_IN_STORAGE) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+            )
+        }
+        Text(
+            stringResource(
+                R.string.lot_amounts,
+                Formatters.quantity(lot.received, unit),
+                Formatters.quantity(lot.storage, unit),
+                Formatters.quantity(lot.display, unit),
+                Formatters.quantity(lot.sold, unit),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        val dates = listOfNotNull(
+            lot.displayedSince?.let { stringResource(R.string.lot_displayed_since, Formatters.date(it)) }
+                ?: stringResource(R.string.lot_not_displayed),
+            lot.soldOutAt?.let { stringResource(R.string.lot_sold_out_on, Formatters.date(it)) },
+        ).joinToString(" · ")
+        Text(dates, style = MaterialTheme.typography.bodySmall)
+        val pace = listOfNotNull(
+            rotation.daysToSellOut?.let { stringResource(R.string.lot_days_to_sell_out, it) },
+            rotation.daysOnDisplay?.takeIf { rotation.daysToSellOut == null }?.let { stringResource(R.string.lot_days_on_display, it) },
+            stringResource(R.string.lot_sold_percent, Formatters.percent(rotation.soldBasisPoints)),
+        ).joinToString(" · ")
+        Text(pace, style = MaterialTheme.typography.bodySmall)
     }
 }

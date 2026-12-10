@@ -34,6 +34,8 @@ data class ProductEntity(
     /** Milésimas. */
     @ColumnInfo(name = "min_stock", defaultValue = "0") val minStock: Long = 0,
     @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
+    /** Se vende directo del almacén, sin exhibición. Versión 3. */
+    @ColumnInfo(name = "sells_from_storage", defaultValue = "0") val sellsFromStorage: Boolean = false,
     @ColumnInfo(name = "created_at") val createdAt: Long,
     @ColumnInfo(name = "updated_at") val updatedAt: Long,
     @ColumnInfo(name = "updated_by") val updatedBy: String,

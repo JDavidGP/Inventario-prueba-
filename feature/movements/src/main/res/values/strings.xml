@@ -10,6 +10,14 @@
     <string name="register_current_stock">Stock actual: %1$s</string>
     <string name="register_entry">Entrada</string>
     <string name="register_exit">Salida</string>
+    <string name="register_transfer">Trasladar</string>
+    <string name="register_transfer_to">Trasladar a</string>
+    <string name="register_transfer_help">Mueve mercancía entre el almacén y la exhibición, empezando por el lote más antiguo. El stock total no cambia.</string>
+    <string name="register_submit_transfer">Registrar traslado</string>
+    <string name="register_to_display">Ponerla de una vez en exhibición</string>
+    <string name="register_delivery">Fecha de entrega: %1$s</string>
+    <string name="register_stock_split">Almacén: %1$s · Exhibición: %2$s</string>
+    <string name="register_done_transfer">Trasladado: %1$s de %2$s a %3$s.</string>
     <string name="register_cost_optional">Costo unitario (opcional en devoluciones)</string>
     <string name="register_submit_entry">Registrar entrada</string>
     <string name="register_submit_exit">Registrar salida</string>
@@ -26,6 +34,8 @@
     <string name="history_clear_product">Quitar filtro de producto</string>
     <string name="history_tablet">Tablet %1$s · %2$s</string>
     <string name="history_empty">No hay movimientos con estos filtros.</string>
+    <string name="history_delivered">Entrega: %1$s</string>
+    <string name="history_to">%1$s a %2$s</string>
     <string name="history_corrected">Corregido</string>
     <string name="history_correct">Corregir</string>
     <string name="history_correct_title">Corregir movimiento</string>

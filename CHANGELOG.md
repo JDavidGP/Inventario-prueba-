@@ -8,6 +8,17 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 ## [Sin publicar]
 
+### Añadido
+
+- **Almacén, exhibición y seguimiento por lote** (pedido de David tras la beta 1; ver [docs/DISENO-LOTES.md](docs/DISENO-LOTES.md)):
+  - Cada entrada es un lote con **fecha de entrega** editable y llega al almacén (o directo a exhibición si se marca).
+  - **Traslados** entre almacén y exhibición, del lote más antiguo primero; no cambian el stock total y se corrigen con el traslado contrario.
+  - Las salidas descuentan de exhibición (del almacén en productos marcados "se vende directo del almacén") y bloquean si no alcanza, avisando dónde está la mercancía.
+  - El conteo físico se hace por ubicación.
+  - El producto muestra almacén, exhibición y cada lote con entrega, "en exhibición desde", "agotado el" y ritmo de venta.
+  - Pantalla **Rotación**: lo que no se mueve (con el costo detenido), lo que se vende y cuánto tarda cada lote en agotarse.
+  - Base de datos v3 con migración desde v2: los movimientos y hashes existentes no cambian; el stock anterior cuenta como exhibición.
+
 ### Corregido
 
 - Beta 1 en teléfono (pruebas de David, 2026-12-10):

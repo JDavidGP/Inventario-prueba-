@@ -1,6 +1,7 @@
 package com.inventaux.inventory.core.domain.model
 
 import com.inventaux.inventory.core.model.Quantity
+import com.inventaux.inventory.core.model.StockLocation
 import com.inventaux.inventory.core.validation.ValidationError
 import com.inventaux.inventory.core.validation.ValidationResult
 
@@ -18,6 +19,8 @@ sealed interface DomainError {
     data object NotFound : DomainError
     data object ProductArchived : DomainError
     data class InsufficientStock(val available: Quantity, val requested: Quantity) : DomainError
+    /** No hay suficiente mercancía en esa ubicación (almacén o exhibición). */
+    data class InsufficientStockAt(val location: StockLocation, val available: Quantity, val requested: Quantity) : DomainError
     data object AlreadyCorrected : DomainError
     data object CannotCorrectCorrection : DomainError
     /** No se puede cambiar la unidad de un producto que ya tiene movimientos. */
