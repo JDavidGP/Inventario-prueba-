@@ -13,6 +13,7 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 - Alcance reenfocado en un núcleo sencillo (indicación de David, 2026-12-09): estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN. Escaneo, reportes, exportación y respaldo pasan a la Fase 3.
 - `docs/ARQUITECTURA.md` v0.2: nuevos módulos `:core:engine`, `:core:validation` y `:core:sync`; modelo de datos preparado para varias tablets (`device`, `device_seq`, cadena de hashes, `sync_state`); se quitan `stock_after` y `current_stock` de los datos replicados.
 - `BACKLOG.md` y `ROADMAP.md` reorganizados en 7 fases (0 a 6).
+- Decisiones de arquitectura D1–D12 confirmadas por David (2026-12-10); D13 (nombre de paquete) pendiente.
 
 ### Añadido
 
@@ -26,7 +27,7 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 ### Avances
 
-- Fase 0, hito H0.1 (documentación inicial): documentos creados y fusionados en `main` (PR #1); alcance reajustado; pendiente confirmar decisiones D1–D13 de la arquitectura.
+- Fase 0, hito H0.1 (documentación inicial): documentos creados y fusionados en `main` (PR #1); alcance reajustado; decisiones D1–D12 confirmadas; falta D13 (nombre de paquete).
 
 <!--
 Plantilla para nuevas versiones:

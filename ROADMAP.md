@@ -22,7 +22,7 @@
 
 | Hito | Contenido | Criterio de salida |
 |---|---|---|
-| H0.1 Documentación | Arquitectura, backlog, hoja de ruta, changelog | Decisiones D1–D13 confirmadas o ajustadas por David |
+| H0.1 Documentación | Arquitectura, backlog, hoja de ruta, changelog | ✅ Decisiones D1–D12 confirmadas (2026-12-10); falta D13 |
 | H0.2 Esqueleto modular | E0-1, E0-2, E0-5 | Compila; cada módulo existe con su grafo de dependencias; Room crea la base |
 | H0.3 CI y reglas | E0-3, E0-4 | Cada PR ejecuta build, lint, pruebas y chequeo de dependencias |
 | H0.4 Prueba técnica de red | E0-6 | Dos tablets se descubren y se envían un mensaje por la WLAN |

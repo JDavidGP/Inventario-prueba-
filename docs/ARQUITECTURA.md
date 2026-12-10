@@ -1,6 +1,6 @@
 # Arquitectura — Inventario para pymes (Android)
 
-> Estado: **propuesta v0.2** (2026-12-09). Reenfocada en un núcleo sencillo: estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN.
+> Estado: **v0.2 aprobada** (2026-12-10). David confirmó las recomendaciones D1–D12; D13 sigue pendiente. Reenfocada en un núcleo sencillo: estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN.
 > **[CONFIRMAR]** = decisión que David debe aprobar. **[SUPOSICIÓN]** = hipótesis para poder avanzar.
 
 ## 1. Alcance del núcleo (primera entrega)
@@ -366,23 +366,23 @@ Versiones exactas: última estable al crear el proyecto, en `gradle/libs.version
 | Pruebas | JUnit 5, Kotest (propiedades para el motor), Turbine, Room en memoria | — |
 | Reglas de dependencia | Detekt + chequeo de grafo de módulos en CI | — |
 
-## 10. Decisiones pendientes de confirmar
+## 10. Decisiones
 
-| # | Decisión | Recomendación |
-|---|---|---|
-| D1 | Nomenclatura del código interno | Opción D: `PPP-LNNNN-C` |
-| D2 | Código de barras interno | EAN‑13 con prefijo `20` |
-| D3 | Método de valorización | Costo promedio ponderado |
-| D4 | Transporte P2P | Misma WLAN + NSD + Ktor; Wi‑Fi Direct como plan B |
-| D5 | Seguridad P2P | Emparejamiento por QR, HMAC + AES‑256‑GCM |
-| D6 | Conflictos de catálogo | Gana la edición más reciente |
-| D7 | Stock negativo | Bloqueado al capturar; permitido (y marcado) si viene de una fusión |
-| D8 | Sincronización | Manual primero; automática después |
-| D9 | Respaldos cifrados | Sí, con la clave del negocio |
-| D10 | Hilt para DI | Sí |
-| D11 | `minSdk` | 26 (Android 8.0) |
-| D12 | Idioma del código | Inglés en código; español en UI y docs |
-| D13 | Paquete / ID de aplicación | Pendiente de que David lo defina |
+| # | Decisión | Resolución | Estado |
+|---|---|---|---|
+| D1 | Nomenclatura del código interno | Opción D: `PPP-LNNNN-C` | ✅ Confirmada (2026-12-10) |
+| D2 | Código de barras interno | EAN‑13 con prefijo `20` | ✅ Confirmada (2026-12-10) |
+| D3 | Método de valorización | Costo promedio ponderado | ✅ Confirmada (2026-12-10) |
+| D4 | Transporte P2P | Misma WLAN + NSD + Ktor; Wi‑Fi Direct como plan B | ✅ Confirmada (2026-12-10) |
+| D5 | Seguridad P2P | Emparejamiento por QR, HMAC + AES‑256‑GCM | ✅ Confirmada (2026-12-10) |
+| D6 | Conflictos de catálogo | Gana la edición más reciente | ✅ Confirmada (2026-12-10) |
+| D7 | Stock negativo | Bloqueado al capturar; permitido (y marcado) si viene de una fusión | ✅ Confirmada (2026-12-10) |
+| D8 | Sincronización | Manual primero; automática después | ✅ Confirmada (2026-12-10) |
+| D9 | Respaldos cifrados | Sí, con la clave del negocio | ✅ Confirmada (2026-12-10) |
+| D10 | Hilt para DI | Sí | ✅ Confirmada (2026-12-10) |
+| D11 | `minSdk` | 26 (Android 8.0) | ✅ Confirmada (2026-12-10) |
+| D12 | Idioma del código | Inglés en código; español en UI y docs | ✅ Confirmada (2026-12-10) |
+| D13 | Paquete / ID de aplicación | Pendiente de que David lo defina | ⏳ Pendiente |
 
 ## 11. Suposiciones
 
