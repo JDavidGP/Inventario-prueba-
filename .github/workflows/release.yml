@@ -1,6 +1,7 @@
 name: Release beta
 
-# Publica un pre-release con el APK instalable al subir una etiqueta v*.
+# Publica un pre-release con el APK instalable al subir una etiqueta v*
+# (también si la versión se crea desde la web de GitHub, que crea la etiqueta).
 # Las notas se toman de docs/releases/<etiqueta>.md.
 on:
   push:
@@ -45,5 +46,11 @@ jobs:
           [ -f "$NOTES" ] || { echo "Versión de prueba ${TAG}." > /tmp/notes.md; NOTES=/tmp/notes.md; }
           PRERELEASE=""
           case "$TAG" in *-*) PRERELEASE="--prerelease" ;; esac
-          gh release create "$TAG" "$APK" "$APK.sha256" \
-            --title "$TAG" --notes-file "$NOTES" --target "$GITHUB_SHA" $PRERELEASE
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # La versión se creó desde la web de GitHub: solo se adjunta el APK.
+            gh release upload "$TAG" "$APK" "$APK.sha256" --clobber
+            gh release edit "$TAG" --notes-file "$NOTES" $PRERELEASE
+          else
+            gh release create "$TAG" "$APK" "$APK.sha256" \
+              --title "$TAG" --notes-file "$NOTES" --target "$GITHUB_SHA" $PRERELEASE
+          fi
