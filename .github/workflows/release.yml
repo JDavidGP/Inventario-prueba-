@@ -1,0 +1,49 @@
+name: Release beta
+
+# Publica un pre-release con el APK instalable al subir una etiqueta v*.
+# Las notas se toman de docs/releases/<etiqueta>.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  LC_ALL: C.UTF-8
+  LANG: C.UTF-8
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Pruebas unitarias
+        run: ./gradlew test --stacktrace
+
+      - name: Compilar APK
+        run: ./gradlew :app:assembleDebug --stacktrace
+
+      - name: Crear pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          APK="inventario-${TAG}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          sha256sum "$APK" > "$APK.sha256"
+          NOTES="docs/releases/${TAG}.md"
+          [ -f "$NOTES" ] || { echo "Versión de prueba ${TAG}." > /tmp/notes.md; NOTES=/tmp/notes.md; }
+          PRERELEASE=""
+          case "$TAG" in *-*) PRERELEASE="--prerelease" ;; esac
+          gh release create "$TAG" "$APK" "$APK.sha256" \
+            --title "$TAG" --notes-file "$NOTES" --target "$GITHUB_SHA" $PRERELEASE
