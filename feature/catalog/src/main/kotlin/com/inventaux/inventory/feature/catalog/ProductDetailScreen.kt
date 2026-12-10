@@ -14,7 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +33,7 @@ import com.inventaux.inventory.core.engine.InventoryValue
 import com.inventaux.inventory.core.engine.ValuationItem
 import com.inventaux.inventory.core.model.ProductId
 import com.inventaux.inventory.core.ui.R as CoreR
+import com.inventaux.inventory.core.ui.adaptive.AdaptiveRow
 import com.inventaux.inventory.core.ui.component.ErrorText
 import com.inventaux.inventory.core.ui.component.FormField
 import com.inventaux.inventory.core.ui.component.LabeledValue
@@ -41,6 +45,7 @@ import com.inventaux.inventory.core.ui.format.messageFor
 import com.inventaux.inventory.core.validation.Field
 
 /** Ficha del producto: datos, stock, costo, margen, conteo físico y acciones (E2-6, E2-7, E3-3, E3-4). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProductDetailScreen(
     onBack: () -> Unit,
@@ -61,12 +66,12 @@ fun ProductDetailScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) { Text(stringResource(CoreR.string.action_back)) }
             Text(p.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
             ProductBadges(current)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { onRegisterMovement(p.id) }, enabled = !p.archived) { Text(stringResource(R.string.detail_register_movement)) }
             OutlinedButton(onClick = { onEdit(p.id) }) { Text(stringResource(R.string.detail_edit)) }
             OutlinedButton(onClick = { onHistory(p.id) }) { Text(stringResource(R.string.detail_history)) }
@@ -78,8 +83,8 @@ fun ProductDetailScreen(
         }
         error?.let { ErrorText(it.message()) }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            SectionCard(stringResource(R.string.detail_stock), Modifier.weight(1f)) {
+        AdaptiveRow(listOf(
+            { m -> SectionCard(stringResource(R.string.detail_stock), m) {
                 val value: InventoryValue = InventoryEngine.inventoryValue(listOf(ValuationItem(p.id, current.stock, p.salePrice)))
                 val margin = InventoryEngine.margin(p.salePrice, current.stock.averageCost)
                 LabeledValue(stringResource(R.string.detail_stock), Formatters.quantity(current.stock.quantity, p.unit))
@@ -91,14 +96,14 @@ fun ProductDetailScreen(
                     Formatters.money(margin.absolute, currency) + (margin.percentBasisPoints?.let { " (${Formatters.percent(it)})" } ?: ""),
                 )
                 LabeledValue(stringResource(R.string.detail_value), Formatters.money(value.atCost, currency))
-            }
-            SectionCard(stringResource(R.string.detail_code), Modifier.weight(1f)) {
+            } },
+            { m -> SectionCard(stringResource(R.string.detail_code), m) {
                 LabeledValue(stringResource(R.string.detail_code), p.code)
                 LabeledValue(stringResource(R.string.detail_barcode), p.barcode ?: stringResource(R.string.detail_no_barcode))
                 LabeledValue(stringResource(R.string.detail_category), "${current.categoryPrefix} · ${current.categoryName}")
                 LabeledValue(stringResource(R.string.detail_unit), stringResource(p.unit.labelRes()))
-            }
-        }
+            } },
+        ))
 
         if (!p.archived) {
             SectionCard(stringResource(R.string.count_title)) {

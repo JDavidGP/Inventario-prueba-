@@ -26,6 +26,7 @@ import com.inventaux.inventory.core.domain.model.MovementEntry
 import com.inventaux.inventory.core.model.MovementReason
 import com.inventaux.inventory.core.model.MovementType
 import com.inventaux.inventory.core.ui.R as CoreR
+import com.inventaux.inventory.core.ui.adaptive.isCompactWidth
 import com.inventaux.inventory.core.ui.component.ChoiceChips
 import com.inventaux.inventory.core.ui.component.EmptyState
 import com.inventaux.inventory.core.ui.component.FormField
@@ -44,9 +45,9 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
     val currency by viewModel.currency.collectAsStateWithLifecycle()
     val correction by viewModel.correction.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().padding(if (isCompactWidth()) 16.dp else 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.history_title), style = MaterialTheme.typography.headlineMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+        val filterChips: @Composable () -> Unit = {
             ChoiceChips(
                 options = Period.entries,
                 selected = filters.period,
@@ -68,6 +69,11 @@ fun HistoryScreen(viewModel: HistoryViewModel = hiltViewModel()) {
                 onSelect = viewModel::onType,
                 label = { type -> if (type == null) stringResource(R.string.history_all) else stringResource(type.labelRes()) },
             )
+        }
+        if (isCompactWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { filterChips() }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) { filterChips() }
         }
         if (devices.size > 1) {
             ChoiceChips(
@@ -130,40 +136,60 @@ private fun HistoryRow(
     onCorrect: () -> Unit,
 ) {
     val m = entry.movement
+    val whenText = Formatters.dateTime(m.occurredAt)
+    val tabletText = "${entry.deviceLetter} · #${m.deviceSeq}"
+    val typeText = "${stringResource(m.type.labelRes())} · ${stringResource(m.reason.labelRes())}"
+    val detail = listOfNotNull(
+        m.unitCost?.let { stringResource(R.string.history_cost, Formatters.money(it, currency)) },
+        m.unitPrice?.let { stringResource(R.string.history_price, Formatters.money(it, currency)) },
+        m.correctsId?.let { id -> seqById[id]?.let { stringResource(R.string.history_corrects, it.toInt()) } },
+        m.note,
+    ).joinToString(" · ")
+    val quantityColor = if (m.quantity.milli > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    val action: @Composable () -> Unit = {
+        when {
+            entry.corrected -> StatusBadge(stringResource(R.string.history_corrected), MaterialTheme.colorScheme.onSurfaceVariant)
+            m.reason != MovementReason.CORRECTION -> TextButton(onClick = onCorrect) { Text(stringResource(R.string.history_correct)) }
+        }
+    }
+
+    if (isCompactWidth()) {
+        // Teléfono: dos líneas por movimiento en vez de seis columnas.
+        Column(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(entry.productName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(Formatters.signedQuantity(m.quantity, entry.unit), style = MaterialTheme.typography.titleMedium, color = quantityColor)
+            }
+            Text("${entry.productCode} · $typeText", style = MaterialTheme.typography.bodyMedium)
+            Text("$whenText · $tabletText", style = MaterialTheme.typography.bodySmall)
+            if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall)
+            Row { action() }
+        }
+        return
+    }
     Row(
         Modifier.fillMaxWidth().padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(0.9f)) {
-            Text(Formatters.dateTime(m.occurredAt), style = MaterialTheme.typography.bodyMedium)
-            Text("${entry.deviceLetter} · #${m.deviceSeq}", style = MaterialTheme.typography.bodySmall)
+            Text(whenText, style = MaterialTheme.typography.bodyMedium)
+            Text(tabletText, style = MaterialTheme.typography.bodySmall)
         }
         Column(Modifier.weight(2f)) {
             Text(entry.productName, style = MaterialTheme.typography.titleMedium)
             Text(entry.productCode, style = MaterialTheme.typography.bodySmall)
         }
         Column(Modifier.weight(1.4f)) {
-            Text("${stringResource(m.type.labelRes())} · ${stringResource(m.reason.labelRes())}")
-            val detail = listOfNotNull(
-                m.unitCost?.let { stringResource(R.string.history_cost, Formatters.money(it, currency)) },
-                m.unitPrice?.let { stringResource(R.string.history_price, Formatters.money(it, currency)) },
-                m.correctsId?.let { id -> seqById[id]?.let { stringResource(R.string.history_corrects, it.toInt()) } },
-                m.note,
-            ).joinToString(" · ")
+            Text(typeText)
             if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall)
         }
         Text(
             Formatters.signedQuantity(m.quantity, entry.unit),
             style = MaterialTheme.typography.titleMedium,
-            color = if (m.quantity.milli > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+            color = quantityColor,
             modifier = Modifier.weight(0.9f),
         )
-        Row(Modifier.weight(1f)) {
-            when {
-                entry.corrected -> StatusBadge(stringResource(R.string.history_corrected), MaterialTheme.colorScheme.onSurfaceVariant)
-                m.reason != MovementReason.CORRECTION -> TextButton(onClick = onCorrect) { Text(stringResource(R.string.history_correct)) }
-            }
-        }
+        Row(Modifier.weight(1f)) { action() }
     }
 }

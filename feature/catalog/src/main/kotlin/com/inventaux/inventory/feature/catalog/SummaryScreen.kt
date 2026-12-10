@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.inventaux.inventory.core.engine.StockAlertKind
 import com.inventaux.inventory.core.model.ProductId
 import com.inventaux.inventory.core.ui.R as CoreR
+import com.inventaux.inventory.core.ui.adaptive.AdaptiveRow
 import com.inventaux.inventory.core.ui.component.SectionCard
 import com.inventaux.inventory.core.ui.format.Formatters
 
@@ -36,49 +37,60 @@ fun SummaryScreen(onOpenProduct: (ProductId) -> Unit, viewModel: SummaryViewMode
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(stringResource(R.string.summary_title), style = MaterialTheme.typography.headlineMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Metric(stringResource(R.string.summary_products), s.productCount.toString(), Modifier.weight(1f))
-            Metric(stringResource(R.string.summary_value_cost), Formatters.money(s.value.atCost, currency), Modifier.weight(1f))
-            Metric(stringResource(R.string.summary_value_price), Formatters.money(s.value.atSalePrice, currency), Modifier.weight(1f))
-            Metric(
-                stringResource(R.string.summary_potential),
-                Formatters.money(s.value.atSalePrice - s.value.atCost, currency),
-                Modifier.weight(1f),
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            SectionCard(stringResource(R.string.summary_alerts), Modifier.weight(1f)) {
-                if (s.alerts.isEmpty()) Text(stringResource(R.string.summary_no_alerts))
-                s.alerts.forEach { alert ->
-                    val p = alert.item.product
-                    val label = stringResource(
-                        if (alert.kind == StockAlertKind.OUT_OF_STOCK) CoreR.string.badge_out_of_stock else CoreR.string.badge_below_minimum,
+        AdaptiveRow(
+            compactColumns = 2,
+            items = listOf(
+                { m -> Metric(stringResource(R.string.summary_products), s.productCount.toString(), m) },
+                { m -> Metric(stringResource(R.string.summary_value_cost), Formatters.money(s.value.atCost, currency), m) },
+                { m -> Metric(stringResource(R.string.summary_value_price), Formatters.money(s.value.atSalePrice, currency), m) },
+                { m ->
+                    Metric(
+                        stringResource(R.string.summary_potential),
+                        Formatters.money(s.value.atSalePrice - s.value.atCost, currency),
+                        m,
                     )
-                    Row(Modifier.fillMaxWidth().clickable { onOpenProduct(p.id) }.padding(vertical = 6.dp)) {
-                        Text("${p.name} (${p.code})", modifier = Modifier.weight(1f))
-                        Text("$label · ${Formatters.quantity(alert.item.stock.quantity, p.unit)}")
+                },
+            ),
+        )
+        AdaptiveRow(
+            items = listOf(
+                { m ->
+                    SectionCard(stringResource(R.string.summary_alerts), m) {
+                        if (s.alerts.isEmpty()) Text(stringResource(R.string.summary_no_alerts))
+                        s.alerts.forEach { alert ->
+                            val p = alert.item.product
+                            val label = stringResource(
+                                if (alert.kind == StockAlertKind.OUT_OF_STOCK) CoreR.string.badge_out_of_stock else CoreR.string.badge_below_minimum,
+                            )
+                            Row(Modifier.fillMaxWidth().clickable { onOpenProduct(p.id) }.padding(vertical = 6.dp)) {
+                                Text("${p.name} (${p.code})", modifier = Modifier.weight(1f))
+                                Text("$label · ${Formatters.quantity(alert.item.stock.quantity, p.unit)}")
+                            }
+                        }
                     }
-                }
-            }
-            SectionCard(stringResource(R.string.summary_margins), Modifier.weight(1f)) {
-                if (s.margins.isEmpty()) Text(stringResource(R.string.summary_no_margins))
-                s.margins.forEach { row ->
-                    val p = row.item.product
-                    Column(Modifier.fillMaxWidth().clickable { onOpenProduct(p.id) }.padding(vertical = 6.dp)) {
-                        Text("${p.name} (${p.code})", style = MaterialTheme.typography.bodyLarge)
-                        Text(
-                            stringResource(
-                                R.string.summary_margin_row,
-                                Formatters.money(p.salePrice, currency),
-                                Formatters.money(row.item.stock.averageCost, currency),
-                                row.margin.percentBasisPoints?.let(Formatters::percent) ?: "—",
-                            ),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                },
+                { m ->
+                    SectionCard(stringResource(R.string.summary_margins), m) {
+                        if (s.margins.isEmpty()) Text(stringResource(R.string.summary_no_margins))
+                        s.margins.forEach { row ->
+                            val p = row.item.product
+                            Column(Modifier.fillMaxWidth().clickable { onOpenProduct(p.id) }.padding(vertical = 6.dp)) {
+                                Text("${p.name} (${p.code})", style = MaterialTheme.typography.bodyLarge)
+                                Text(
+                                    stringResource(
+                                        R.string.summary_margin_row,
+                                        Formatters.money(p.salePrice, currency),
+                                        Formatters.money(row.item.stock.averageCost, currency),
+                                        row.margin.percentBasisPoints?.let(Formatters::percent) ?: "—",
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                        }
                     }
-                }
-            }
-        }
+                },
+            ),
+        )
     }
 }
 

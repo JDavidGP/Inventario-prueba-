@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.inventaux.inventory.core.domain.model.ProductWithStock
 import com.inventaux.inventory.core.model.ProductId
 import com.inventaux.inventory.core.ui.R as CoreR
+import com.inventaux.inventory.core.ui.adaptive.isCompactWidth
 import com.inventaux.inventory.core.ui.component.EmptyState
 import com.inventaux.inventory.core.ui.component.StatusBadge
 import com.inventaux.inventory.core.ui.format.Formatters
@@ -55,18 +56,18 @@ fun ProductListScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 24.dp, vertical = 16.dp)) {
+        Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = if (isCompactWidth()) 16.dp else 24.dp, vertical = 16.dp)) {
             Text(stringResource(R.string.products_title), style = MaterialTheme.typography.headlineMedium)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = viewModel::onQuery,
-                    label = { Text(stringResource(R.string.products_search)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(stringResource(R.string.products_show_archived))
+            OutlinedTextField(
+                value = query,
+                onValueChange = viewModel::onQuery,
+                label = { Text(stringResource(R.string.products_search)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Switch(checked = includeArchived, onCheckedChange = viewModel::onIncludeArchived)
+                Text(stringResource(R.string.products_show_archived))
             }
             val list = products
             when {

@@ -85,7 +85,7 @@ private fun ProductPicker(query: String, results: List<ProductWithStock>, notFou
         keyboardActions = KeyboardActions(onSearch = { viewModel.onSearchSubmit() }, onDone = { viewModel.onSearchSubmit() }),
         modifier = Modifier.fillMaxWidth(),
     )
-    if (query.isBlank()) Text(stringResource(R.string.register_pick_product))
+    Text(stringResource(R.string.register_pick_product))
     results.forEach { item ->
         Row(
             Modifier.fillMaxWidth().clickable { viewModel.select(item.product.id) }.padding(vertical = 12.dp),

@@ -69,7 +69,7 @@ class RegisterMovementViewModel @Inject constructor(
     val query: StateFlow<String> = _query.asStateFlow()
 
     val results: StateFlow<List<ProductWithStock>> = _query.debounce(150)
-        .flatMapLatest { q -> if (q.isBlank()) flowOf(emptyList()) else observeProducts(q).map { it.take(MAX_RESULTS) } }
+        .flatMapLatest { q -> observeProducts(q).map { it.take(MAX_RESULTS) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val currency: StateFlow<String?> = observeSettings().map { it?.currency }
@@ -155,6 +155,6 @@ class RegisterMovementViewModel @Inject constructor(
     }
 
     private companion object {
-        const val MAX_RESULTS = 8
+        const val MAX_RESULTS = 20
     }
 }

@@ -8,6 +8,13 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 ## [Sin publicar]
 
+### Corregido
+
+- Beta 1 en teléfono (pruebas de David, 2026-12-10):
+  - Tocar "Productos" volvía a Categorías, porque el menú restauraba la pila de la sección. Ahora cada sección abre siempre su pantalla principal, y "Ir a categorías" abre la sección Categorías.
+  - Diseño adaptable: en pantallas de menos de 600 dp el menú pasa abajo, y categorías, detalle de producto, resumen e historial se apilan en una columna. En tablet no cambia.
+  - Registrar entradas y salidas ya no exige escribir un código: la lista de productos aparece al abrir la pantalla y se elige con un toque. Los textos aclaran que el lector es opcional.
+
 ### Cambiado
 
 - Alcance reenfocado en un núcleo sencillo (indicación de David, 2026-12-09): estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN. Escaneo, reportes, exportación y respaldo pasan a la Fase 3.

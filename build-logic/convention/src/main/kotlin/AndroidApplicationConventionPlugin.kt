@@ -21,8 +21,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 applicationId = basePackage
                 minSdk = libs.version("minSdk").toInt()
                 targetSdk = libs.version("targetSdk").toInt()
-                versionCode = 1
-                versionName = "0.1.0"
+                versionCode = 2
+                versionName = "0.1.1"
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
             }
             compileOptions {

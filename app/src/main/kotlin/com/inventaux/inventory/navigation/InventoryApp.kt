@@ -16,6 +16,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
@@ -37,6 +39,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.inventaux.inventory.R
 import com.inventaux.inventory.core.model.ProductId
+import com.inventaux.inventory.core.ui.adaptive.isCompactWidth
 import com.inventaux.inventory.feature.catalog.CategoriesScreen
 import com.inventaux.inventory.feature.catalog.PRODUCT_ID_ARG
 import com.inventaux.inventory.feature.catalog.ProductDetailScreen
@@ -81,20 +84,41 @@ fun InventoryApp(businessName: String, integrityProblems: Int, onDismissIntegrit
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
 
-    Row(Modifier.fillMaxSize().safeDrawingPadding()) {
-        NavigationRail(header = { Text(businessName, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(8.dp)) }) {
-            TOP_LEVEL.forEach { item ->
-                NavigationRailItem(
-                    selected = currentRoute == item.route,
-                    onClick = { navController.navigateTopLevel(item.navigateTo) },
-                    icon = { Icon(item.icon, contentDescription = null) },
-                    label = { Text(stringResource(item.label)) },
-                )
-            }
-        }
-        Column(Modifier.weight(1f)) {
+    val content: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier) {
             if (integrityProblems > 0) IntegrityWarning(integrityProblems, onDismissIntegrity)
             InventoryNavHost(navController)
+        }
+    }
+
+    if (isCompactWidth()) {
+        // Teléfono: contenido arriba y menú inferior.
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            content(Modifier.weight(1f))
+            NavigationBar {
+                TOP_LEVEL.forEach { item ->
+                    NavigationBarItem(
+                        selected = currentRoute == item.route,
+                        onClick = { navController.navigateTopLevel(item.navigateTo) },
+                        icon = { Icon(item.icon, contentDescription = null) },
+                        label = { Text(stringResource(item.label), maxLines = 1) },
+                    )
+                }
+            }
+        }
+    } else {
+        Row(Modifier.fillMaxSize().safeDrawingPadding()) {
+            NavigationRail(header = { Text(businessName, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(8.dp)) }) {
+                TOP_LEVEL.forEach { item ->
+                    NavigationRailItem(
+                        selected = currentRoute == item.route,
+                        onClick = { navController.navigateTopLevel(item.navigateTo) },
+                        icon = { Icon(item.icon, contentDescription = null) },
+                        label = { Text(stringResource(item.label)) },
+                    )
+                }
+            }
+            content(Modifier.weight(1f))
         }
     }
 }
@@ -112,10 +136,13 @@ private fun IntegrityWarning(problems: Int, onDismiss: () -> Unit) {
     }
 }
 
+/**
+ * Cada sección del menú abre siempre su pantalla principal. No se restaura la pila anterior: así
+ * "Productos" no vuelve a una pantalla de otra sección (por ejemplo Categorías) visitada desde ella.
+ */
 private fun NavHostController.navigateTopLevel(route: String) = navigate(route) {
-    popUpTo(graph.findStartDestination().id) { saveState = true }
+    popUpTo(graph.findStartDestination().id)
     launchSingleTop = true
-    restoreState = true
 }
 
 @Composable
@@ -149,14 +176,14 @@ private fun InventoryNavHost(navController: NavHostController) {
                 onSaved = { id ->
                     navController.navigate(Routes.productDetail(id)) { popUpTo(Routes.PRODUCTS) }
                 },
-                onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
+                onOpenCategories = { navController.navigateTopLevel(Routes.CATEGORIES) },
             )
         }
         composable(Routes.PRODUCT_EDIT, arguments = productArg) {
             ProductEditScreen(
                 onBack = { navController.popBackStack() },
                 onSaved = { navController.popBackStack() },
-                onOpenCategories = { navController.navigate(Routes.CATEGORIES) },
+                onOpenCategories = { navController.navigateTopLevel(Routes.CATEGORIES) },
             )
         }
         composable(Routes.CATEGORIES) { CategoriesScreen() }

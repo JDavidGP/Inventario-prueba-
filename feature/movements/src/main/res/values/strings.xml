@@ -3,9 +3,9 @@
     <!-- Registro -->
     <string name="register_title">Registrar entrada o salida</string>
     <string name="register_search">Código interno, código de barras o nombre</string>
-    <string name="register_search_hint">Con un lector de códigos, escanea y el producto se selecciona solo.</string>
+    <string name="register_search_hint">Escribe parte del nombre o del código, o elige de la lista. Si tienes un lector de códigos, también puedes escanear.</string>
     <string name="register_not_found">No se encontró un producto con ese código.</string>
-    <string name="register_pick_product">Elige un producto para continuar.</string>
+    <string name="register_pick_product">Toca un producto de la lista para continuar.</string>
     <string name="register_change_product">Cambiar producto</string>
     <string name="register_current_stock">Stock actual: %1$s</string>
     <string name="register_entry">Entrada</string>

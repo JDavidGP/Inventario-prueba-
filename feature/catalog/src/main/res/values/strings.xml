@@ -39,7 +39,7 @@
     <string name="edit_title">Editar producto</string>
     <string name="edit_code_generated">El código interno se genera al guardar con el formato PPP-LNNNN-C.</string>
     <string name="edit_code_fixed">Código interno: %1$s (no cambia)</string>
-    <string name="edit_barcode_hint">Escanéalo con un lector USB o Bluetooth, o escríbelo. Déjalo vacío si el producto no trae.</string>
+    <string name="edit_barcode_hint">Es opcional. Puedes escribirlo o escanearlo con un lector USB o Bluetooth. Déjalo vacío si el producto no trae.</string>
     <string name="edit_generate_barcode">Generar un código de barras interno (empieza por 20)</string>
     <string name="edit_no_categories">Primero crea una categoría.</string>
     <string name="edit_go_categories">Ir a categorías</string>
