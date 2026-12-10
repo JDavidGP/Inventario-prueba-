@@ -70,6 +70,10 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 | E4-5 | Como dueño, quiero ver el historial de movimientos con fecha, hora, producto, cantidad, tipo, motivo y tablet. | M | Hecho |
 | E4-6 | Como dueño, quiero filtrar el historial por fechas, producto, tipo y tablet. | S | Hecho |
 | E4-7 | Como encargado, quiero registrar varios productos en una sola operación (una compra completa). | C | Pendiente |
+| E4-8 | Como encargado, quiero registrar la fecha de entrega de cada compra (lote). Ver [DISENO-LOTES](docs/DISENO-LOTES.md). | M | Pendiente |
+| E4-9 | Como encargado, quiero trasladar mercancía del almacén a exhibición y devolverla. | M | Pendiente |
+| E4-10 | Como encargado, quiero que las salidas descuenten de exhibición, del lote más antiguo. | M | Pendiente |
+| E3-6 | Como dueño, quiero ver por producto y lote lo que hay en almacén y en exhibición. | M | Pendiente |
 
 ### E5 · Validación y seguridad de datos
 
@@ -139,6 +143,7 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 |---|---|---|---|
 | E10-1 | Ventas y ganancias por mes y trimestre. | M | Pendiente |
 | E10-2 | Productos más y menos vendidos; rotación. | M | Pendiente |
+| E10-4 | Como dueño, quiero ver cuánto tarda en venderse cada lote y cuáles no se mueven. Ver [DISENO-LOTES](docs/DISENO-LOTES.md). | M | Pendiente |
 | E10-3 | Comparación entre períodos y gráficos de tendencia. | S | Pendiente |
 | E11-1 | Alertas de stock mínimo y productos sin movimiento. | M | Pendiente |
 | E12-1 | Auditoría de cambios de catálogo y configuración (antes/después, quién, cuándo). | M | Pendiente |
