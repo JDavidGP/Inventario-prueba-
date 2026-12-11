@@ -39,6 +39,13 @@ abstract class MovementDao {
         upsertStock(stock)
     }
 
+    /** Varios movimientos con su caché de stock en una sola transacción (una venta de varios productos). */
+    @Transaction
+    open suspend fun insertAllWithStock(movements: List<MovementEntity>, stocks: List<ProductStockEntity>) {
+        movements.forEach { insert(it) }
+        stocks.forEach { upsertStock(it) }
+    }
+
     @Query("SELECT * FROM movement WHERE product_id = :productId ORDER BY occurred_at, device_id, device_seq")
     abstract suspend fun forProduct(productId: String): List<MovementEntity>
 

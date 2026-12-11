@@ -11,6 +11,8 @@ import com.ccjd.inventario.core.domain.repository.ProductRepository
 import com.ccjd.inventario.core.domain.repository.TimeProvider
 import com.ccjd.inventario.core.engine.InventoryEngine
 import com.ccjd.inventario.core.engine.LotEngine
+import com.ccjd.inventario.core.engine.StockState
+import com.ccjd.inventario.core.model.DeviceId
 import com.ccjd.inventario.core.model.Money
 import com.ccjd.inventario.core.model.Movement
 import com.ccjd.inventario.core.model.MovementId
@@ -65,10 +67,46 @@ class MovementRecorder @Inject constructor(
 
     internal suspend fun record(draft: MovementDraft): Outcome<Movement> = lock.withLock {
         val self = business.selfDevice() ?: return failure(DomainError.BusinessNotConfigured)
+        when (val prepared = prepare(draft, self.id, movements.lastOfDevice(self.id), time.now())) {
+            is Outcome.Failure -> prepared
+            is Outcome.Success -> {
+                movements.append(prepared.value.movement, prepared.value.state)
+                success(prepared.value.movement)
+            }
+        }
+    }
+
+    /**
+     * Registra varios movimientos de una vez (todos o ninguno), por ejemplo las líneas de una venta.
+     * Cada producto puede aparecer una sola vez. Si una línea falla no se guarda nada y el error
+     * indica qué producto lo causó ([DomainError.LineFailed]).
+     */
+    internal suspend fun recordAll(drafts: List<MovementDraft>): Outcome<List<Movement>> = lock.withLock {
+        require(drafts.map { it.productId }.distinct().size == drafts.size) { "Producto repetido en el lote" }
+        val self = business.selfDevice() ?: return failure(DomainError.BusinessNotConfigured)
+        val now = time.now()
+        var previous = movements.lastOfDevice(self.id)
+        val prepared = ArrayList<Prepared>(drafts.size)
+        for (draft in drafts) {
+            when (val result = prepare(draft, self.id, previous, now)) {
+                is Outcome.Failure -> return failure(DomainError.LineFailed(draft.productId, result.error))
+                is Outcome.Success -> {
+                    prepared += result.value
+                    previous = result.value.movement
+                }
+            }
+        }
+        movements.appendAll(prepared.map { it.movement to it.state })
+        success(prepared.map { it.movement })
+    }
+
+    private class Prepared(val movement: Movement, val state: StockState)
+
+    /** Valida el borrador y calcula el movimiento sellado y el nuevo stock, sin guardar nada. */
+    private suspend fun prepare(draft: MovementDraft, deviceId: DeviceId, last: Movement?, now: Long): Outcome<Prepared> {
         val product = products.byId(draft.productId) ?: return failure(DomainError.NotFound)
         if (product.archived && draft.reason != MovementReason.CORRECTION) return failure(DomainError.ProductArchived)
 
-        val now = time.now()
         // Una salida sale de exhibición, o del almacén si el producto se vende directo de ahí.
         val location = draft.location ?: if (draft.type == MovementType.OUT) {
             if (product.sellsFromStorage) StockLocation.STORAGE else StockLocation.DISPLAY
@@ -93,11 +131,10 @@ class MovementRecorder @Inject constructor(
             if (requested > available) return failure(DomainError.InsufficientStockAt(source, available, requested))
         }
 
-        val last = movements.lastOfDevice(self.id)
         val movement = MovementHashing.seal(
             Movement(
                 id = MovementId(ids.newId()),
-                deviceId = self.id,
+                deviceId = deviceId,
                 deviceSeq = (last?.deviceSeq ?: 0L) + 1,
                 productId = draft.productId,
                 type = draft.type,
@@ -125,8 +162,7 @@ class MovementRecorder @Inject constructor(
             // El reloj retrocedió: se recalcula todo para mantener el orden canónico.
             InventoryEngine.replay(movements.movementsFor(draft.productId) + movement)
         }
-        movements.append(movement, newState)
-        success(movement)
+        return success(Prepared(movement, newState))
     }
 
     private fun other(location: StockLocation) =

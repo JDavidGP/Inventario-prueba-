@@ -94,6 +94,11 @@ internal class OfflineMovementRepository @Inject constructor(private val dao: Mo
     override suspend fun append(movement: Movement, newState: StockState) =
         dao.insertWithStock(movement.toEntity(), newState.toEntity(movement.productId, movement.occurredAt))
 
+    override suspend fun appendAll(entries: List<Pair<Movement, StockState>>) = dao.insertAllWithStock(
+        movements = entries.map { (movement, _) -> movement.toEntity() },
+        stocks = entries.map { (movement, state) -> state.toEntity(movement.productId, movement.occurredAt) },
+    )
+
     override fun observeHistory(filter: HistoryFilter): Flow<List<MovementEntry>> = dao.observeHistory(
         from = filter.from,
         to = filter.to,

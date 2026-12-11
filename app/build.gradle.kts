@@ -12,6 +12,7 @@ dependencies {
     implementation(project(":feature:setup"))
     implementation(project(":feature:catalog"))
     implementation(project(":feature:movements"))
+    implementation(project(":feature:sales"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
