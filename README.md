@@ -8,7 +8,7 @@ Objetivo general: que el dueño sepa qué entra, qué sale, qué productos gener
 
 ## Estado
 
-Fase 0 (fundaciones): proyecto Android multimódulo, base de datos Room, CI y motor de cálculo con pruebas. Todavía no hay pantallas de catálogo ni de movimientos (Fase 1).
+Fase 1 (núcleo): la app funciona en una tablet. Permite configurar el negocio, crear categorías y productos con código interno, registrar entradas, salidas, conteos y correcciones, consultar el historial y ver el resumen del inventario. Siguiente: sincronización entre tablets por Wi‑Fi (Fase 2).
 
 ## Compilar y probar
 
@@ -28,12 +28,15 @@ Solo el motor de cálculo, sin Android: `./gradlew :core:engine:test`.
 | Módulo | Contenido | Android |
 |---|---|---|
 | `:core:model` | Tipos de dominio (`Product`, `Movement`, `Money`, `Quantity`…) | No |
-| `:core:validation` | Reglas de validación (base; reglas en Fase 1) | No |
+| `:core:validation` | Reglas de validación, códigos `PPP-LNNNN-C`, GS1/EAN-13 y cadena de hashes | No |
 | `:core:engine` | Motor de cálculo: stock, costo promedio, valor, márgenes, ajustes, alertas, conversiones | No |
 | `:core:domain` | Casos de uso e interfaces de repositorio | No |
-| `:core:database` | Room: entidades, DAO, esquema exportado en `core/database/schemas` | Sí |
+| `:core:database` | Room: entidades, DAO, migraciones, *triggers* de integridad y esquema exportado en `core/database/schemas` | Sí |
 | `:core:data` | Implementación de repositorios y módulos Hilt | Sí |
-| `:core:ui` | Tema Material 3 | Sí |
+| `:core:ui` | Tema, componentes, formatos y mensajes de error en español | Sí |
+| `:feature:setup` | Configuración inicial del negocio | Sí |
+| `:feature:catalog` | Productos, categorías, conteo físico y resumen | Sí |
+| `:feature:movements` | Entradas, salidas, historial y correcciones | Sí |
 | `:app` | Aplicación (`com.inventaux.inventory`) | Sí |
 
 ## Documentación

@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Inventario</string>
-    <string name="home_title">Inventario</string>
-    <string name="home_phase0">Fase 0: base modular lista. El catálogo y los movimientos llegan en la Fase 1.</string>
+    <string name="nav_products">Productos</string>
+    <string name="nav_register">Registrar</string>
+    <string name="nav_history">Historial</string>
+    <string name="nav_summary">Resumen</string>
+    <string name="nav_categories">Categorías</string>
+    <string name="integrity_warning">Se encontraron %1$d alteraciones en el historial de movimientos. Alguien pudo modificar la base de datos fuera de la app. Revisa el historial antes de continuar.</string>
+    <string name="integrity_dismiss">Entendido</string>
 </resources>

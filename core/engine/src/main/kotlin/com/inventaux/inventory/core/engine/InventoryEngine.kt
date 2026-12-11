@@ -25,7 +25,7 @@ object InventoryEngine {
 
     /** Stock actual: suma de las cantidades. No depende del orden. */
     fun stockOf(movements: Iterable<Movement>): Quantity =
-        movements.fold(Quantity.ZERO) { acc, m -> acc + m.quantity }
+        movements.fold(Quantity.ZERO) { acc, m -> acc + m.stockDelta }
 
     /** Recalcula el estado completo de un producto a partir de todos sus movimientos. */
     fun replay(movements: Iterable<Movement>): StockState =
@@ -39,7 +39,7 @@ object InventoryEngine {
     fun applyMovement(state: StockState, movement: Movement): StockState {
         val lastAt = state.lastMovementAt
         return StockState(
-            quantity = state.quantity + movement.quantity,
+            quantity = state.quantity + movement.stockDelta,
             averageCost = averageCost(state, movement),
             lastMovementAt = if (lastAt == null) movement.occurredAt else maxOf(lastAt, movement.occurredAt),
         )

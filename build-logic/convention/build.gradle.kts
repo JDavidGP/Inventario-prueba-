@@ -48,6 +48,10 @@ gradlePlugin {
             id = "inventario.android.room"
             implementationClass = "AndroidRoomConventionPlugin"
         }
+        register("androidFeature") {
+            id = "inventario.android.feature"
+            implementationClass = "AndroidFeatureConventionPlugin"
+        }
         register("hilt") {
             id = "inventario.hilt"
             implementationClass = "HiltConventionPlugin"

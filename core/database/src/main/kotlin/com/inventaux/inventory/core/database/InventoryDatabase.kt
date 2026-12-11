@@ -4,10 +4,10 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.inventaux.inventory.core.database.dao.BusinessDao
 import com.inventaux.inventory.core.database.dao.CatalogDao
-import com.inventaux.inventory.core.database.dao.DeviceDao
 import com.inventaux.inventory.core.database.dao.MovementDao
-import com.inventaux.inventory.core.database.dao.StockDao
 import com.inventaux.inventory.core.database.entity.AppSettingEntity
 import com.inventaux.inventory.core.database.entity.CategoryEntity
 import com.inventaux.inventory.core.database.entity.CodeSequenceEntity
@@ -37,18 +37,29 @@ import com.inventaux.inventory.core.database.entity.SyncStateEntity
     exportSchema = true,
 )
 abstract class InventoryDatabase : RoomDatabase() {
-    abstract fun deviceDao(): DeviceDao
+    abstract fun businessDao(): BusinessDao
     abstract fun catalogDao(): CatalogDao
     abstract fun movementDao(): MovementDao
-    abstract fun stockDao(): StockDao
 
     companion object {
-        const val VERSION = 1
+        const val VERSION = 3
         const val NAME = "inventory.db"
 
         fun create(context: Context): InventoryDatabase =
-            Room.databaseBuilder(context, InventoryDatabase::class.java, NAME)
-                // Sin fallbackToDestructiveMigration: nunca se borran datos por un cambio de esquema.
-                .build()
+            configure(Room.databaseBuilder(context, InventoryDatabase::class.java, NAME)).build()
+
+        /**
+         * Migraciones y triggers de integridad. Se usa también en las pruebas.
+         * Sin fallbackToDestructiveMigration: nunca se borran datos por un cambio de esquema.
+         */
+        fun configure(builder: RoomDatabase.Builder<InventoryDatabase>): RoomDatabase.Builder<InventoryDatabase> = builder
+            .addMigrations(*DatabaseIntegrity.ALL_MIGRATIONS)
+            .addCallback(
+                object : RoomDatabase.Callback() {
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        DatabaseIntegrity.installTriggers(db)
+                    }
+                },
+            )
     }
 }

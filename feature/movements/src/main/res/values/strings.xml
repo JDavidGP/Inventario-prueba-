@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Registro -->
+    <string name="register_title">Registrar entrada o salida</string>
+    <string name="register_search">Código interno, código de barras o nombre</string>
+    <string name="register_search_hint">Escribe parte del nombre o del código, o elige de la lista. Si tienes un lector de códigos, también puedes escanear.</string>
+    <string name="register_not_found">No se encontró un producto con ese código.</string>
+    <string name="register_pick_product">Toca un producto de la lista para continuar.</string>
+    <string name="register_change_product">Cambiar producto</string>
+    <string name="register_current_stock">Stock actual: %1$s</string>
+    <string name="register_entry">Entrada</string>
+    <string name="register_exit">Salida</string>
+    <string name="register_transfer">Trasladar</string>
+    <string name="register_transfer_to">Trasladar a</string>
+    <string name="register_transfer_help">Mueve mercancía entre el almacén y la exhibición, empezando por el lote más antiguo. El stock total no cambia.</string>
+    <string name="register_submit_transfer">Registrar traslado</string>
+    <string name="register_to_display">Ponerla de una vez en exhibición</string>
+    <string name="register_delivery">Fecha de entrega: %1$s</string>
+    <string name="register_stock_split">Almacén: %1$s · Exhibición: %2$s</string>
+    <string name="register_done_transfer">Trasladado: %1$s de %2$s a %3$s.</string>
+    <string name="register_cost_optional">Costo unitario (opcional en devoluciones)</string>
+    <string name="register_submit_entry">Registrar entrada</string>
+    <string name="register_submit_exit">Registrar salida</string>
+    <string name="register_done">Registrado: %1$s %2$s de %3$s. Stock: %4$s.</string>
+
+    <!-- Historial -->
+    <string name="history_title">Historial de movimientos</string>
+    <string name="history_all">Todos</string>
+    <string name="history_today">Hoy</string>
+    <string name="history_week">7 días</string>
+    <string name="history_month">30 días</string>
+    <string name="history_all_time">Todo</string>
+    <string name="history_product_filter">Producto: %1$s</string>
+    <string name="history_clear_product">Quitar filtro de producto</string>
+    <string name="history_tablet">Tablet %1$s · %2$s</string>
+    <string name="history_empty">No hay movimientos con estos filtros.</string>
+    <string name="history_delivered">Entrega: %1$s</string>
+    <string name="history_to">%1$s a %2$s</string>
+    <string name="history_corrected">Corregido</string>
+    <string name="history_correct">Corregir</string>
+    <string name="history_correct_title">Corregir movimiento</string>
+    <string name="history_correct_text">Se registrará un ajuste de %1$s que anula este movimiento. El original no se borra.</string>
+    <string name="history_cost">Costo %1$s</string>
+    <string name="history_price">Precio %1$s</string>
+    <string name="history_corrects">Corrige el movimiento #%1$d</string>
+    <string name="history_limit">Se muestran los últimos %1$d movimientos.</string>
+</resources>

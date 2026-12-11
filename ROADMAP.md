@@ -1,6 +1,6 @@
 # Hoja de ruta
 
-> Última actualización: 2026-12-10 (Fase 0: esqueleto modular, CI y motor de cálculo). Detalle en [BACKLOG.md](BACKLOG.md); decisiones técnicas en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+> Última actualización: 2026-12-10 (Fase 1: núcleo usable en una tablet). Detalle en [BACKLOG.md](BACKLOG.md); decisiones técnicas en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 **[SUPOSICIÓN]** No hay fechas comprometidas. Cada fase se cierra por sus criterios de salida, no por calendario.
 
@@ -10,8 +10,8 @@
 
 | Fase | Objetivo | Versión | Estado |
 |---|---|---|---|
-| 0 · Fundaciones | Proyecto, módulos con dependencias separadas, CI | `0.1.0` | ✱ En curso (H0.1–H0.3 listos en el PR de Fase 0; falta H0.4) |
-| 1 · Núcleo | Productos por código, motor de cálculo, entradas/salidas, validación | `0.2.0` | ○ Pendiente |
+| 0 · Fundaciones | Proyecto, módulos con dependencias separadas, CI | `0.1.0` | ✓ H0.1–H0.3 hechos (PR #3); falta H0.4 (prueba con tablets reales) |
+| 1 · Núcleo | Productos por código, motor de cálculo, entradas/salidas, validación | `0.2.0` | ✱ Historias M hechas (PR de Fase 1); falta prueba en tablet real |
 | 2 · Sincronización WLAN | Varias tablets del mismo negocio comparten inventario sin Internet | `0.3.0` | ○ Pendiente |
 | 3 · Operación diaria | Escaneo con cámara, reportes, exportación, respaldo | `1.0.0` | ○ Pendiente |
 | 4 · Análisis | Estadísticas, alertas, auditoría | `1.1.0` | ○ Pendiente |

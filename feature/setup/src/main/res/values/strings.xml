@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Configurar el negocio</string>
+    <string name="setup_intro">Esta tablet será la primera del negocio y quedará registrada con la letra A. Los códigos de los productos que cree empezarán con esa letra.</string>
+    <string name="setup_currency_hint">Código de 3 letras, por ejemplo NIO, CRC, HNL, GTQ o USD.</string>
+    <string name="setup_device_hint">Por ejemplo: Caja 1, Bodega.</string>
+    <string name="setup_device_default">Caja 1</string>
+    <string name="setup_create">Crear negocio</string>
+</resources>

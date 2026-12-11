@@ -25,10 +25,13 @@ val allowedDependencies: Map<String, Set<String>> = mapOf(
     ":core:domain" to setOf(":core:model", ":core:validation", ":core:engine"),
     ":core:database" to setOf(":core:model"),
     ":core:data" to setOf(":core:model", ":core:validation", ":core:engine", ":core:domain", ":core:database"),
-    ":core:ui" to emptySet(),
+    ":core:ui" to setOf(":core:domain"),
+    ":feature:setup" to setOf(":core:ui", ":core:domain"),
+    ":feature:catalog" to setOf(":core:ui", ":core:domain"),
+    ":feature:movements" to setOf(":core:ui", ":core:domain"),
     ":app" to setOf(
         ":core:model", ":core:domain", ":core:data", ":core:ui",
-        // Los :feature:* se registran aquí al crearlos.
+        ":feature:setup", ":feature:catalog", ":feature:movements",
     ),
 )
 

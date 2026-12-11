@@ -1,6 +1,6 @@
 # Backlog
 
-> Última actualización: 2026-12-10 (Fase 0: esqueleto modular, Room, CI y motor de cálculo). Fuente: documento de proyecto, indicaciones de David y [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+> Última actualización: 2026-12-10 (Fase 1: núcleo con productos por código, entradas y salidas). Fuente: documento de proyecto, indicaciones de David y [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 **Prioridad (MoSCoW):** **M** = imprescindible para cerrar la fase · **S** = debería · **C** = podría · **W** = no ahora.
 **Estado:** `Pendiente` · `En curso` · `Hecho`.
@@ -31,21 +31,21 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 
 | ID | Historia | Prioridad | Estado |
 |---|---|---|---|
-| E1-1 | Como dueño, al abrir la app por primera vez quiero crear el negocio (nombre, moneda) y que esta tablet quede registrada con la letra A. | M | Pendiente |
-| E1-2 | Como dueño, quiero ponerle nombre a la tablet ("Caja 1", "Bodega"). | S | Pendiente |
+| E1-1 | Como dueño, al abrir la app por primera vez quiero crear el negocio (nombre, moneda) y que esta tablet quede registrada con la letra A. | M | Hecho |
+| E1-2 | Como dueño, quiero ponerle nombre a la tablet ("Caja 1", "Bodega"). | S | Hecho |
 
 ### E2 · Registro de productos por código
 
 | ID | Historia | Prioridad | Estado |
 |---|---|---|---|
-| E2-1 | Como encargado, quiero crear categorías con un prefijo de 3 letras (con una lista sugerida editable). | M | Pendiente |
-| E2-2 | Como encargado, quiero registrar un producto y que la app genere su código interno con el formato `PPP-LNNNN-C`. | M | Pendiente |
-| E2-3 | Como encargado, quiero asociar el código de barras del fabricante al producto. | M | Pendiente |
-| E2-4 | Como encargado, quiero que la app genere un código de barras interno (EAN‑13, prefijo 20) para productos que no traen. | S | Pendiente |
-| E2-5 | Como encargado, quiero buscar un producto escribiendo su código (con o sin guiones), su código de barras o su nombre. | M | Pendiente |
-| E2-6 | Como encargado, quiero editar nombre, categoría, unidad, precio y stock mínimo sin que cambie el código. | M | Pendiente |
-| E2-7 | Como encargado, quiero archivar un producto; su código nunca se reutiliza. | M | Pendiente |
-| E2-8 | Como encargado, quiero usar un lector de códigos USB/Bluetooth (actúa como teclado) para buscar más rápido. | C | Pendiente |
+| E2-1 | Como encargado, quiero crear categorías con un prefijo de 3 letras (con una lista sugerida editable). | M | Hecho |
+| E2-2 | Como encargado, quiero registrar un producto y que la app genere su código interno con el formato `PPP-LNNNN-C`. | M | Hecho |
+| E2-3 | Como encargado, quiero asociar el código de barras del fabricante al producto. | M | Hecho |
+| E2-4 | Como encargado, quiero que la app genere un código de barras interno (EAN‑13, prefijo 20) para productos que no traen. | S | Hecho |
+| E2-5 | Como encargado, quiero buscar un producto escribiendo su código (con o sin guiones), su código de barras o su nombre. | M | Hecho |
+| E2-6 | Como encargado, quiero editar nombre, categoría, unidad, precio y stock mínimo sin que cambie el código. | M | Hecho |
+| E2-7 | Como encargado, quiero archivar un producto; su código nunca se reutiliza. | M | Hecho |
+| E2-8 | Como encargado, quiero usar un lector de códigos USB/Bluetooth (actúa como teclado) para buscar más rápido. | C | Hecho |
 
 ### E3 · Motor de cálculo
 
@@ -53,9 +53,9 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 |---|---|---|---|
 | E3-1 | Como desarrollador, quiero el cálculo de stock a partir de movimientos, completo e incremental, con pruebas. | M | Hecho |
 | E3-2 | Como dueño, quiero que el costo de cada producto se calcule por costo promedio ponderado. | M | Hecho |
-| E3-3 | Como dueño, quiero ver el valor del inventario a costo y a precio de venta, y el margen por producto. | M | En curso (cálculo hecho; falta la pantalla) |
-| E3-4 | Como encargado, quiero ingresar un conteo físico y que el motor genere el ajuste por la diferencia. | M | En curso (cálculo hecho; falta la pantalla) |
-| E3-5 | Como dueño, quiero ver qué productos están agotados o bajo su mínimo. | S | En curso (cálculo hecho; falta la pantalla) |
+| E3-3 | Como dueño, quiero ver el valor del inventario a costo y a precio de venta, y el margen por producto. | M | Hecho |
+| E3-4 | Como encargado, quiero ingresar un conteo físico y que el motor genere el ajuste por la diferencia. | M | Hecho |
+| E3-5 | Como dueño, quiero ver qué productos están agotados o bajo su mínimo. | S | Hecho |
 | E3-6 | Como desarrollador, quiero conversión entre unidades compatibles (kg↔g, lt↔ml). | S | Hecho |
 | E3-7 | Como desarrollador, quiero pruebas de propiedades (por ejemplo, el orden de llegada de los movimientos no cambia el stock final). | S | Hecho |
 
@@ -63,24 +63,28 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 
 | ID | Historia | Prioridad | Estado |
 |---|---|---|---|
-| E4-1 | Como encargado, quiero registrar una entrada (compra, devolución) con cantidad y costo unitario. | M | Pendiente |
-| E4-2 | Como encargado, quiero registrar una salida (venta, merma, consumo) con cantidad y precio. | M | Pendiente |
-| E4-3 | Como encargado, quiero que la app impida una salida que deje stock negativo. | M | Pendiente |
-| E4-4 | Como encargado, quiero corregir un movimiento equivocado con uno compensatorio, sin borrar el original. | M | Pendiente |
-| E4-5 | Como dueño, quiero ver el historial de movimientos con fecha, hora, producto, cantidad, tipo, motivo y tablet. | M | Pendiente |
-| E4-6 | Como dueño, quiero filtrar el historial por fechas, producto, tipo y tablet. | S | Pendiente |
+| E4-1 | Como encargado, quiero registrar una entrada (compra, devolución) con cantidad y costo unitario. | M | Hecho |
+| E4-2 | Como encargado, quiero registrar una salida (venta, merma, consumo) con cantidad y precio. (El consumo interno se registra como merma.) | M | Hecho |
+| E4-3 | Como encargado, quiero que la app impida una salida que deje stock negativo. | M | Hecho |
+| E4-4 | Como encargado, quiero corregir un movimiento equivocado con uno compensatorio, sin borrar el original. | M | Hecho |
+| E4-5 | Como dueño, quiero ver el historial de movimientos con fecha, hora, producto, cantidad, tipo, motivo y tablet. | M | Hecho |
+| E4-6 | Como dueño, quiero filtrar el historial por fechas, producto, tipo y tablet. | S | Hecho |
 | E4-7 | Como encargado, quiero registrar varios productos en una sola operación (una compra completa). | C | Pendiente |
+| E4-8 | Como encargado, quiero registrar la fecha de entrega de cada compra (lote). Ver [DISENO-LOTES](docs/DISENO-LOTES.md). | M | Hecho |
+| E4-9 | Como encargado, quiero trasladar mercancía del almacén a exhibición y devolverla. | M | Hecho |
+| E4-10 | Como encargado, quiero que las salidas descuenten de exhibición, del lote más antiguo. | M | Hecho |
+| E3-6 | Como dueño, quiero ver por producto y lote lo que hay en almacén y en exhibición. | M | Hecho |
 
 ### E5 · Validación y seguridad de datos
 
 | ID | Historia | Prioridad | Estado |
 |---|---|---|---|
-| E5-1 | Como desarrollador, quiero el módulo `:core:validation` con reglas para códigos, códigos de barras (verificador GS1), nombres, cantidades y precios. | M | Pendiente |
-| E5-2 | Como encargado, quiero mensajes claros en español cuando un dato es inválido, antes de guardar. | M | Pendiente |
-| E5-3 | Como desarrollador, quiero restricciones SQL (`CHECK`, `UNIQUE`, claves foráneas) como segunda barrera. | M | Pendiente |
-| E5-4 | Como dueño, quiero que cada movimiento quede encadenado por hash para detectar si alguien lo altera. | M | Pendiente |
-| E5-5 | Como dueño, quiero que la app verifique la cadena al abrir y me avise si encuentra alteraciones. | S | Pendiente |
-| E5-6 | Como desarrollador, quiero que ningún dato del negocio se escriba en los logs de Android. | S | Pendiente |
+| E5-1 | Como desarrollador, quiero el módulo `:core:validation` con reglas para códigos, códigos de barras (verificador GS1), nombres, cantidades y precios. | M | Hecho |
+| E5-2 | Como encargado, quiero mensajes claros en español cuando un dato es inválido, antes de guardar. | M | Hecho |
+| E5-3 | Como desarrollador, quiero restricciones SQL (`CHECK`, `UNIQUE`, claves foráneas) como segunda barrera. | M | Hecho |
+| E5-4 | Como dueño, quiero que cada movimiento quede encadenado por hash para detectar si alguien lo altera. | M | Hecho |
+| E5-5 | Como dueño, quiero que la app verifique la cadena al abrir y me avise si encuentra alteraciones. | S | Hecho |
+| E5-6 | Como desarrollador, quiero que ningún dato del negocio se escriba en los logs de Android. | S | Hecho |
 
 ---
 
@@ -139,6 +143,7 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 |---|---|---|---|
 | E10-1 | Ventas y ganancias por mes y trimestre. | M | Pendiente |
 | E10-2 | Productos más y menos vendidos; rotación. | M | Pendiente |
+| E10-4 | Como dueño, quiero ver cuánto tarda en venderse cada lote y cuáles no se mueven. Ver [DISENO-LOTES](docs/DISENO-LOTES.md). | M | Hecho |
 | E10-3 | Comparación entre períodos y gráficos de tendencia. | S | Pendiente |
 | E11-1 | Alertas de stock mínimo y productos sin movimiento. | M | Pendiente |
 | E12-1 | Auditoría de cambios de catálogo y configuración (antes/después, quién, cuándo). | M | Pendiente |
