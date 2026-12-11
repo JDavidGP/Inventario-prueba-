@@ -71,6 +71,9 @@ class FakeMovementRepository : MovementRepository {
         items.value = items.value + movement
         stock.value = stock.value + (movement.productId to newState)
     }
+    override suspend fun appendAll(entries: List<Pair<Movement, StockState>>) {
+        entries.forEach { (movement, state) -> append(movement, state) }
+    }
     override fun observeHistory(filter: HistoryFilter): Flow<List<MovementEntry>> = error("no usado")
     override suspend fun devicesWithMovements() = items.value.map { it.deviceId }.distinct()
     override suspend fun movementsOfDevice(deviceId: DeviceId) = items.value.filter { it.deviceId == deviceId }

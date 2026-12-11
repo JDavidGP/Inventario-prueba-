@@ -1,5 +1,6 @@
 package com.ccjd.inventario.core.domain.model
 
+import com.ccjd.inventario.core.model.ProductId
 import com.ccjd.inventario.core.model.Quantity
 import com.ccjd.inventario.core.model.StockLocation
 import com.ccjd.inventario.core.validation.ValidationError
@@ -29,6 +30,10 @@ sealed interface DomainError {
     data object InternalBarcodeUnavailable : DomainError
     /** Se agotaron las secuencias de código para el prefijo en esta tablet. */
     data object CodeSequenceExhausted : DomainError
+    /** Falló una línea de una operación con varios productos (una venta); no se guardó ninguna. */
+    data class LineFailed(val productId: ProductId, val cause: DomainError) : DomainError
+    /** Una venta necesita al menos un producto. */
+    data object EmptySale : DomainError
 }
 
 internal fun <T> success(value: T): Outcome<T> = Outcome.Success(value)

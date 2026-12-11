@@ -26,6 +26,9 @@ interface MovementRepository {
     /** Guarda el movimiento y el nuevo stock en una sola transacción. */
     suspend fun append(movement: Movement, newState: StockState)
 
+    /** Guarda varios movimientos con su nuevo stock en una sola transacción: todos o ninguno. */
+    suspend fun appendAll(entries: List<Pair<Movement, StockState>>)
+
     fun observeHistory(filter: HistoryFilter): Flow<List<MovementEntry>>
     suspend fun devicesWithMovements(): List<DeviceId>
     suspend fun movementsOfDevice(deviceId: DeviceId): List<Movement>

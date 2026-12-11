@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sales_title">Vender</string>
+    <string name="sales_search">Buscar o escanear producto</string>
+    <string name="sales_search_help">Escribe parte del nombre o del código y toca el producto para agregarlo. Con la cámara o un lector de códigos, escanea y se agrega solo. Tocar otra vez un producto suma una unidad.</string>
+    <string name="sales_not_found">No se encontró un producto con ese código.</string>
+    <string name="sales_no_results">Sin resultados.</string>
+    <string name="sales_result_detail">%1$s · Disponible: %2$s</string>
+    <string name="sales_cart">Venta actual (%1$d)</string>
+    <string name="sales_clear">Vaciar</string>
+    <string name="sales_empty">Agrega productos para empezar la venta.</string>
+    <string name="sales_unit_price">%1$s / %2$s</string>
+    <string name="sales_remove">Quitar de la venta</string>
+    <string name="sales_quantity_invalid">Cantidad no válida para esta unidad.</string>
+    <string name="sales_exceeds_stock">Solo hay %1$s en total.</string>
+    <string name="sales_total">Total</string>
+    <string name="sales_paid">Paga con (opcional)</string>
+    <string name="sales_change">Vuelto</string>
+    <string name="sales_missing">Falta</string>
+    <string name="sales_charge">Cobrar %1$s</string>
+    <string name="sales_done">Venta %1$s registrada: %2$s</string>
+    <string name="sales_done_change">Vuelto: %1$s</string>
+    <string name="scan_open">Cámara</string>
+    <string name="scan_close">Cerrar cámara</string>
+    <string name="scan_hint">Apunta al código de barras</string>
+    <string name="scan_added">Agregado: %1$s</string>
+    <string name="scan_unknown">El código %1$s no está registrado en ningún producto.</string>
+    <string name="scan_permission_needed">Para escanear con la cámara hace falta tu permiso.</string>
+    <string name="scan_permission_denied">Sin permiso de cámara. Puedes darlo aquí o en los ajustes de Android, o usar el buscador.</string>
+    <string name="scan_permission_allow">Permitir cámara</string>
+</resources>

@@ -74,6 +74,7 @@ Se trabaja de arriba hacia abajo. Al terminar una historia se actualiza su estad
 | E4-9 | Como encargado, quiero trasladar mercancía del almacén a exhibición y devolverla. | M | Hecho |
 | E4-10 | Como encargado, quiero que las salidas descuenten de exhibición, del lote más antiguo. | M | Hecho |
 | E3-6 | Como dueño, quiero ver por producto y lote lo que hay en almacén y en exhibición. | M | Hecho |
+| E4-11 | Como vendedor, quiero cobrar una venta de varios productos con un carrito que calcula subtotales, total y vuelto, y que registra todas las salidas juntas. | M | Hecho |
 
 ### E5 · Validación y seguridad de datos
 

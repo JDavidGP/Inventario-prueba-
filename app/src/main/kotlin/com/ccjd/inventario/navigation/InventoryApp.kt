@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Menu
@@ -50,6 +51,7 @@ import com.ccjd.inventario.feature.catalog.SummaryScreen
 import com.ccjd.inventario.feature.movements.HistoryScreen
 import com.ccjd.inventario.feature.movements.MOVEMENT_PRODUCT_ID_ARG
 import com.ccjd.inventario.feature.movements.RegisterMovementScreen
+import com.ccjd.inventario.feature.sales.SalesScreen
 
 /** Rutas de navegación. Los argumentos opcionales van como query (?productId=…). */
 private object Routes {
@@ -62,6 +64,7 @@ private object Routes {
     const val HISTORY = "history?$MOVEMENT_PRODUCT_ID_ARG={$MOVEMENT_PRODUCT_ID_ARG}"
     const val SUMMARY = "summary"
     const val ROTATION = "rotation"
+    const val SALES = "sales"
 
     fun productDetail(id: ProductId) = "product/${id.value}"
     fun productEdit(id: ProductId) = "product-edit/${id.value}"
@@ -72,8 +75,9 @@ private object Routes {
 private data class TopLevel(val route: String, val navigateTo: String, val label: Int, val icon: ImageVector)
 
 private val TOP_LEVEL = listOf(
+    TopLevel(Routes.SALES, Routes.SALES, R.string.nav_sales, Icons.Filled.ShoppingCart),
     TopLevel(Routes.PRODUCTS, Routes.PRODUCTS, R.string.nav_products, Icons.Filled.List),
-    TopLevel(Routes.REGISTER, Routes.register(), R.string.nav_register, Icons.Filled.ShoppingCart),
+    TopLevel(Routes.REGISTER, Routes.register(), R.string.nav_register, Icons.Filled.Edit),
     TopLevel(Routes.HISTORY, Routes.history(), R.string.nav_history, Icons.Filled.DateRange),
     TopLevel(Routes.SUMMARY, Routes.SUMMARY, R.string.nav_summary, Icons.Filled.Info),
     TopLevel(Routes.CATEGORIES, Routes.CATEGORIES, R.string.nav_categories, Icons.Filled.Menu),
@@ -104,6 +108,8 @@ fun InventoryApp(businessName: String, integrityProblems: Int, onDismissIntegrit
                         onClick = { navController.navigateTopLevel(item.navigateTo) },
                         icon = { Icon(item.icon, contentDescription = null) },
                         label = { Text(stringResource(item.label), maxLines = 1) },
+                        // Con seis secciones, en teléfono solo se muestra el nombre de la seleccionada.
+                        alwaysShowLabel = false,
                     )
                 }
             }
@@ -189,6 +195,7 @@ private fun InventoryNavHost(navController: NavHostController) {
             )
         }
         composable(Routes.CATEGORIES) { CategoriesScreen() }
+        composable(Routes.SALES) { SalesScreen() }
         composable(Routes.REGISTER, arguments = optionalProductArg) { RegisterMovementScreen() }
         composable(Routes.HISTORY, arguments = optionalProductArg) { HistoryScreen() }
         composable(Routes.SUMMARY) {

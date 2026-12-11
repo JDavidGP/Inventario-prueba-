@@ -10,6 +10,13 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 ### Añadido
 
+- **Pantalla Vender** (E4-11, pedido de David tras probar la beta 3):
+  - Carrito con calculadora: se agregan productos buscando por nombre o código, con un lector de códigos o con la **cámara** (se agregan solos al escanear). Tocar otra vez un producto suma una unidad.
+  - Escaneo con cámara (CameraX + ML Kit con el modelo dentro del APK, funciona sin internet): lectura continua con pitido, EAN-13/8, UPC-A/E, Code 128/39 y QR; el mismo código no se repite antes de 2 s; avisa si el código no está registrado. Pide el permiso de cámara la primera vez.
+  - Cada línea muestra precio unitario, cantidad editable (botones − y +, decimales en kg, lt y m) y subtotal; se pueden quitar líneas o vaciar la venta.
+  - Total siempre visible, campo "Paga con" que calcula el vuelto o lo que falta.
+  - Al cobrar, cada línea se registra como una salida por venta (de exhibición, lote más antiguo primero) con la nota "Venta A-12". Es todo o nada: si un producto no alcanza, no se guarda ninguna línea y se marca cuál falló.
+  - En tablet, buscador a la izquierda y venta a la derecha; en teléfono, una columna con el total fijo abajo. "Vender" es la primera sección del menú.
 - **Almacén, exhibición y seguimiento por lote** (pedido de David tras la beta 1; ver [docs/DISENO-LOTES.md](docs/DISENO-LOTES.md)):
   - Cada entrada es un lote con **fecha de entrega** editable y llega al almacén (o directo a exhibición si se marca).
   - **Traslados** entre almacén y exhibición, del lote más antiguo primero; no cambian el stock total y se corrigen con el traslado contrario.
