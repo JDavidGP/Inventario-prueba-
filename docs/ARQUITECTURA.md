@@ -1,6 +1,6 @@
 # Arquitectura — Inventario para pymes (Android)
 
-> Estado: **v0.2 aprobada** (2026-12-10). David confirmó las recomendaciones D1–D12 y definió D13 (`com.inventaux.inventory`). Reenfocada en un núcleo sencillo: estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN.
+> Estado: **v0.2 aprobada** (2026-12-10). David confirmó las recomendaciones D1–D12 y definió D13 (`com.ccjd.inventario`, 2026-12-11). Reenfocada en un núcleo sencillo: estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN.
 > **[CONFIRMAR]** = decisión que David debe aprobar. **[SUPOSICIÓN]** = hipótesis para poder avanzar.
 
 ## 1. Alcance del núcleo (primera entrega)
@@ -344,7 +344,7 @@ Así se pueden imprimir etiquetas escaneables más adelante. **[SUPOSICIÓN]** A
 
 | Elemento | Convención | Ejemplo |
 |---|---|---|
-| Paquete base | `com.inventaux.inventory` (D13); cada módulo usa `<base>.<capa>.<nombre>` | `com.inventaux.inventory.core.engine` |
+| Paquete base | `com.ccjd.inventario` (D13); cada módulo usa `<base>.<capa>.<nombre>` | `com.ccjd.inventario.core.engine` |
 | Módulos Gradle | `:capa:nombre` en minúsculas | `:core:engine`, `:feature:movements` |
 | Clases | Inglés, PascalCase, sufijo por rol | `ProductRepository`, `RegisterMovementUseCase`, `MovementsViewModel` |
 | Tablas y columnas | Inglés, snake_case, singular | `movement.device_seq` |
@@ -387,7 +387,7 @@ Versiones exactas: última estable al crear el proyecto, en `gradle/libs.version
 | D10 | Hilt para DI | Sí | ✅ Confirmada (2026-12-10) |
 | D11 | `minSdk` | 26 (Android 8.0) | ✅ Confirmada (2026-12-10) |
 | D12 | Idioma del código | Inglés en código; español en UI y docs | ✅ Confirmada (2026-12-10) |
-| D13 | Paquete / ID de aplicación | `com.inventaux.inventory` | ✅ Confirmada (2026-12-10) |
+| D13 | Paquete / ID de aplicación | `com.ccjd.inventario` | ✅ Confirmada (2026-12-11; antes `com.inventaux.inventory`) |
 
 ## 11. Suposiciones
 
