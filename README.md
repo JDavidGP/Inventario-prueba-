@@ -37,7 +37,7 @@ Solo el motor de cálculo, sin Android: `./gradlew :core:engine:test`.
 | `:feature:setup` | Configuración inicial del negocio | Sí |
 | `:feature:catalog` | Productos, categorías, conteo físico y resumen | Sí |
 | `:feature:movements` | Entradas, salidas, historial y correcciones | Sí |
-| `:app` | Aplicación (`com.inventaux.inventory`) | Sí |
+| `:app` | Aplicación (`com.ccjd.inventario`) | Sí |
 
 ## Documentación
 

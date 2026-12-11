@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.inventaux.inventory.buildlogic"
+group = "com.ccjd.inventario.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

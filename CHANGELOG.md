@@ -28,6 +28,7 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 ### Cambiado
 
+- Paquete e ID de la aplicación: `com.inventaux.inventory` → **`com.ccjd.inventario`** (D13, indicación de David, 2026-12-11). Se movieron las carpetas de código de todos los módulos y el directorio de esquemas de Room. Android lo trata como otra app: la beta instalada con el ID anterior no se actualiza; hay que desinstalarla e instalar la nueva (sus datos no pasan).
 - Alcance reenfocado en un núcleo sencillo (indicación de David, 2026-12-09): estructura modular, motor de cálculo, entradas y salidas, registro por código, validación de datos y sincronización entre tablets por WLAN. Escaneo, reportes, exportación y respaldo pasan a la Fase 3.
 - `docs/ARQUITECTURA.md` v0.2: nuevos módulos `:core:engine`, `:core:validation` y `:core:sync`; modelo de datos preparado para varias tablets (`device`, `device_seq`, cadena de hashes, `sync_state`); se quitan `stock_after` y `current_stock` de los datos replicados.
 - `BACKLOG.md` y `ROADMAP.md` reorganizados en 7 fases (0 a 6).
