@@ -26,12 +26,14 @@ val allowedDependencies: Map<String, Set<String>> = mapOf(
     ":core:database" to setOf(":core:model"),
     ":core:data" to setOf(":core:model", ":core:validation", ":core:engine", ":core:domain", ":core:database"),
     ":core:ui" to setOf(":core:domain"),
+    ":core:scanner" to emptySet(),
     ":feature:setup" to setOf(":core:ui", ":core:domain"),
     ":feature:catalog" to setOf(":core:ui", ":core:domain"),
     ":feature:movements" to setOf(":core:ui", ":core:domain"),
+    ":feature:quickadd" to setOf(":core:ui", ":core:domain", ":core:scanner"),
     ":app" to setOf(
         ":core:model", ":core:domain", ":core:data", ":core:ui",
-        ":feature:setup", ":feature:catalog", ":feature:movements",
+        ":feature:setup", ":feature:catalog", ":feature:movements", ":feature:quickadd",
     ),
 )
 

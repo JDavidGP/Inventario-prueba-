@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -50,6 +52,8 @@ import com.ccjd.inventario.feature.catalog.SummaryScreen
 import com.ccjd.inventario.feature.movements.HistoryScreen
 import com.ccjd.inventario.feature.movements.MOVEMENT_PRODUCT_ID_ARG
 import com.ccjd.inventario.feature.movements.RegisterMovementScreen
+import com.ccjd.inventario.feature.quickadd.QuickAddScreen
+import com.ccjd.inventario.feature.setup.SettingsScreen
 
 /** Rutas de navegación. Los argumentos opcionales van como query (?productId=…). */
 private object Routes {
@@ -62,6 +66,8 @@ private object Routes {
     const val HISTORY = "history?$MOVEMENT_PRODUCT_ID_ARG={$MOVEMENT_PRODUCT_ID_ARG}"
     const val SUMMARY = "summary"
     const val ROTATION = "rotation"
+    const val QUICK_ADD = "quick-add"
+    const val SETTINGS = "settings"
 
     fun productDetail(id: ProductId) = "product/${id.value}"
     fun productEdit(id: ProductId) = "product-edit/${id.value}"
@@ -73,10 +79,12 @@ private data class TopLevel(val route: String, val navigateTo: String, val label
 
 private val TOP_LEVEL = listOf(
     TopLevel(Routes.PRODUCTS, Routes.PRODUCTS, R.string.nav_products, Icons.Filled.List),
+    TopLevel(Routes.QUICK_ADD, Routes.QUICK_ADD, R.string.nav_quick_add, Icons.Filled.Add),
     TopLevel(Routes.REGISTER, Routes.register(), R.string.nav_register, Icons.Filled.ShoppingCart),
     TopLevel(Routes.HISTORY, Routes.history(), R.string.nav_history, Icons.Filled.DateRange),
     TopLevel(Routes.SUMMARY, Routes.SUMMARY, R.string.nav_summary, Icons.Filled.Info),
     TopLevel(Routes.CATEGORIES, Routes.CATEGORIES, R.string.nav_categories, Icons.Filled.Menu),
+    TopLevel(Routes.SETTINGS, Routes.SETTINGS, R.string.nav_settings, Icons.Filled.Settings),
 )
 
 /** Estructura principal para tablet: riel de navegación a la izquierda y contenido a la derecha. */
@@ -104,6 +112,8 @@ fun InventoryApp(businessName: String, integrityProblems: Int, onDismissIntegrit
                         onClick = { navController.navigateTopLevel(item.navigateTo) },
                         icon = { Icon(item.icon, contentDescription = null) },
                         label = { Text(stringResource(item.label), maxLines = 1) },
+                        // Con siete secciones solo se ve el nombre de la elegida.
+                        alwaysShowLabel = false,
                     )
                 }
             }
@@ -189,6 +199,8 @@ private fun InventoryNavHost(navController: NavHostController) {
             )
         }
         composable(Routes.CATEGORIES) { CategoriesScreen() }
+        composable(Routes.QUICK_ADD) { QuickAddScreen() }
+        composable(Routes.SETTINGS) { SettingsScreen() }
         composable(Routes.REGISTER, arguments = optionalProductArg) { RegisterMovementScreen() }
         composable(Routes.HISTORY, arguments = optionalProductArg) { HistoryScreen() }
         composable(Routes.SUMMARY) {

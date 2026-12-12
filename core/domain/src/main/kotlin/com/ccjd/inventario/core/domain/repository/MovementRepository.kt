@@ -20,6 +20,9 @@ interface MovementRepository {
     suspend fun correctionOf(id: MovementId): Movement?
     suspend fun hasMovements(productId: ProductId): Boolean
 
+    /** true si hay al menos una venta registrada (de cualquier tablet). */
+    suspend fun hasSales(): Boolean
+
     /** Stock en caché del producto; [StockState.EMPTY] si no tiene movimientos. */
     suspend fun stockOf(productId: ProductId): StockState
 

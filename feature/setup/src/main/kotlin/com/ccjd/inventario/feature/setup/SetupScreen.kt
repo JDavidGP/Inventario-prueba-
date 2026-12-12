@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ccjd.inventario.core.ui.R as CoreR
+import com.ccjd.inventario.core.ui.component.CurrencyPicker
 import com.ccjd.inventario.core.ui.component.ErrorText
 import com.ccjd.inventario.core.ui.component.FormField
 import com.ccjd.inventario.core.ui.format.generalMessage
@@ -45,7 +46,7 @@ fun SetupScreen(viewModel: SetupViewModel = hiltViewModel()) {
                 label = stringResource(CoreR.string.field_business_name),
                 error = state.error.messageFor(Field.BUSINESS_NAME),
             )
-            FormField(
+            CurrencyPicker(
                 value = state.currency,
                 onValueChange = viewModel::onCurrency,
                 label = stringResource(CoreR.string.field_currency),

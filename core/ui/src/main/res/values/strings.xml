@@ -32,7 +32,7 @@
     <!-- Nombres de campos -->
     <string name="field_business_name">Nombre del negocio</string>
     <string name="field_currency">Moneda</string>
-    <string name="field_device_name">Nombre de la tablet</string>
+    <string name="field_device_name">Nombre de esta caja</string>
     <string name="field_device_letter">Letra de la tablet</string>
     <string name="field_category_prefix">Prefijo</string>
     <string name="field_category">Categoría</string>
@@ -76,6 +76,9 @@
     <string name="error_cannot_correct_correction">Una corrección no se puede corregir. Registra un movimiento nuevo.</string>
     <string name="error_unit_locked">No se puede cambiar la unidad de un producto que ya tiene movimientos.</string>
     <string name="error_internal_barcode">No se pudo generar el código de barras interno en esta tablet.</string>
+    <string name="error_currency_locked">La moneda ya no se puede cambiar: hay ventas registradas con ella.</string>
+    <string name="currency_other">Otra moneda…</string>
+    <string name="currency_other_code">Código de la moneda (3 letras)</string>
     <string name="error_code_exhausted">Se agotaron los códigos de esta categoría en esta tablet.</string>
 
     <!-- Comunes -->

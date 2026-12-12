@@ -123,6 +123,7 @@ fun DomainError.message(): String = when (this) {
     DomainError.UnitLocked -> stringResource(R.string.error_unit_locked)
     DomainError.InternalBarcodeUnavailable -> stringResource(R.string.error_internal_barcode)
     DomainError.CodeSequenceExhausted -> stringResource(R.string.error_code_exhausted)
+    DomainError.CurrencyLocked -> stringResource(R.string.error_currency_locked)
 }
 
 /** Primer error de un campo, para mostrarlo debajo de él. */

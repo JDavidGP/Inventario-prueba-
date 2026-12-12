@@ -54,6 +54,9 @@ abstract class MovementDao {
     @Query("SELECT EXISTS(SELECT 1 FROM movement WHERE product_id = :productId)")
     abstract suspend fun hasMovements(productId: String): Boolean
 
+    @Query("SELECT EXISTS(SELECT 1 FROM movement WHERE reason = 'SALE')")
+    abstract suspend fun hasSales(): Boolean
+
     @Query("SELECT COALESCE(MAX(device_seq), 0) FROM movement WHERE device_id = :deviceId")
     abstract suspend fun maxSeq(deviceId: String): Long
 

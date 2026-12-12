@@ -17,6 +17,7 @@ import com.ccjd.inventario.core.model.Device
 import com.ccjd.inventario.core.model.DeviceId
 import com.ccjd.inventario.core.model.Movement
 import com.ccjd.inventario.core.model.MovementId
+import com.ccjd.inventario.core.model.MovementReason
 import com.ccjd.inventario.core.model.Product
 import com.ccjd.inventario.core.model.ProductId
 import kotlinx.coroutines.flow.Flow
@@ -45,6 +46,12 @@ class FakeBusinessRepository : BusinessRepository {
         this.settings.value = settings
         devices.value = devices.value + self
     }
+    override suspend fun updateCurrency(currency: String) {
+        settings.value = settings.value?.copy(currency = currency)
+    }
+    override suspend fun renameSelfDevice(name: String) {
+        devices.value = devices.value.map { if (it.isSelf) it.copy(name = name) else it }
+    }
 }
 
 class FakeCategoryRepository : CategoryRepository {
@@ -65,6 +72,7 @@ class FakeMovementRepository : MovementRepository {
     override suspend fun lastOfDevice(deviceId: DeviceId) = items.value.filter { it.deviceId == deviceId }.maxByOrNull { it.deviceSeq }
     override suspend fun correctionOf(id: MovementId) = items.value.firstOrNull { it.correctsId == id }
     override suspend fun hasMovements(productId: ProductId) = items.value.any { it.productId == productId }
+    override suspend fun hasSales() = items.value.any { it.reason == MovementReason.SALE }
     override suspend fun stockOf(productId: ProductId) = stock.value[productId] ?: StockState.EMPTY
     override suspend fun append(movement: Movement, newState: StockState) {
         require(items.value.none { it.deviceId == movement.deviceId && it.deviceSeq == movement.deviceSeq })

@@ -12,4 +12,9 @@ interface BusinessRepository {
 
     /** Guarda la configuración y la tablet propia en una sola transacción. */
     suspend fun initialize(settings: BusinessSettings, self: Device)
+
+    suspend fun updateCurrency(currency: String)
+
+    /** Cambia el nombre de esta tablet (la caja). La letra y el id no cambian. */
+    suspend fun renameSelfDevice(name: String)
 }

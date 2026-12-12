@@ -21,6 +21,9 @@ abstract class BusinessDao {
     @Query("SELECT * FROM device ORDER BY letter")
     abstract fun observeDevices(): Flow<List<DeviceEntity>>
 
+    @Query("UPDATE device SET name = :name WHERE is_self = 1")
+    abstract suspend fun renameSelf(name: String)
+
     @Upsert
     abstract suspend fun upsertSettings(settings: List<AppSettingEntity>)
 
