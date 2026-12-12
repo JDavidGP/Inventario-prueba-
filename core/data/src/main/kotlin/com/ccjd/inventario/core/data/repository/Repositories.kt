@@ -47,6 +47,8 @@ internal class OfflineBusinessRepository @Inject constructor(private val dao: Bu
         self.toEntity(),
         listOf(AppSettingEntity(SettingKeys.BUSINESS_NAME, settings.name), AppSettingEntity(SettingKeys.CURRENCY, settings.currency)),
     )
+    override suspend fun updateCurrency(currency: String) = dao.upsertSettings(listOf(AppSettingEntity(SettingKeys.CURRENCY, currency)))
+    override suspend fun renameSelfDevice(name: String) = dao.renameSelf(name)
 }
 
 internal class OfflineCategoryRepository @Inject constructor(private val dao: CatalogDao) : CategoryRepository {
@@ -89,6 +91,7 @@ internal class OfflineMovementRepository @Inject constructor(private val dao: Mo
     override suspend fun lastOfDevice(deviceId: DeviceId): Movement? = dao.lastOfDevice(deviceId.value)?.toModel()
     override suspend fun correctionOf(id: MovementId): Movement? = dao.correctionOf(id.value)?.toModel()
     override suspend fun hasMovements(productId: ProductId): Boolean = dao.hasMovements(productId.value)
+    override suspend fun hasSales(): Boolean = dao.hasSales()
     override suspend fun stockOf(productId: ProductId): StockState = dao.stockOf(productId.value)?.toState() ?: StockState.EMPTY
 
     override suspend fun append(movement: Movement, newState: StockState) =

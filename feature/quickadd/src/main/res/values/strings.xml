@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quick_title">Registro rápido</string>
+    <string name="quick_intro">Escanea un producto tras otro. Si ya existe, escribe cuántas llegan; si es nuevo, llena cuatro datos y sigue escaneando.</string>
+    <string name="quick_arrive_at">La mercancía llega a</string>
+    <string name="quick_manual_code">Código (lector o teclado)</string>
+    <string name="quick_search">Buscar</string>
+    <string name="quick_no_barcode">Producto sin código</string>
+    <string name="quick_added">Listo: %1$s, +%2$s</string>
+    <string name="quick_created">Producto nuevo: %1$s, %2$s en stock</string>
+    <string name="quick_unreadable">El código %1$s no es un código de barras válido. Si el producto no tiene código, usa «Producto sin código».</string>
+    <string name="quick_archived">%1$s está archivado. Restáuralo en Productos para cargarle stock.</string>
+    <string name="quick_recent">Cargados en esta sesión</string>
+    <string name="quick_existing_title">Ya registrado</string>
+    <string name="quick_existing_stock">Código %1$s · hay %2$s</string>
+    <string name="quick_quantity_in">¿Cuántas llegan?</string>
+    <string name="quick_cost">Costo de compra por unidad (obligatorio)</string>
+    <string name="quick_cost_hint">Lo que te cuesta cada unidad. Con él se calcula la ganancia.</string>
+    <string name="quick_cost_last">Última compra: %1$s</string>
+    <string name="quick_new_title">Producto nuevo</string>
+    <string name="quick_new_barcode">Código de barras: %1$s</string>
+    <string name="quick_new_generated">Sin código de barras: la app le genera uno propio para imprimir y escanear.</string>
+    <string name="quick_new_hint">Queda en la categoría Varios y en unidades. Después puedes editarlo en Productos.</string>
+    <string name="quick_stock_initial">Cantidad en stock</string>
+    <string name="quick_save">Guardar y seguir</string>
+    <string name="quick_cancel">Cancelar</string>
+</resources>

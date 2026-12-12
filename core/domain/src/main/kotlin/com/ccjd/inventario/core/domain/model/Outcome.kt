@@ -29,6 +29,8 @@ sealed interface DomainError {
     data object InternalBarcodeUnavailable : DomainError
     /** Se agotaron las secuencias de código para el prefijo en esta tablet. */
     data object CodeSequenceExhausted : DomainError
+    /** La moneda ya no se puede cambiar: hay ventas registradas con ella. */
+    data object CurrencyLocked : DomainError
 }
 
 internal fun <T> success(value: T): Outcome<T> = Outcome.Success(value)

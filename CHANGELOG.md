@@ -10,6 +10,18 @@ Tipos de cambio: **Añadido**, **Cambiado**, **Obsoleto**, **Eliminado**, **Corr
 
 ### Añadido
 
+- **Configuración inicial y Ajustes** (paso 1 del plan de ventas):
+  - La moneda se elige de una lista (lempira, córdoba, colón, quetzal, dólar, etc.) o se escribe su código si es otra.
+  - El nombre de la caja (por defecto "Caja 1") identifica a la tablet; se guarda con su id y su letra para usarlo en las ventas.
+  - Nueva sección **Ajustes**: cambiar el nombre de la caja y la moneda. La moneda queda **bloqueada después de la primera venta** (de cualquier caja).
+- **Registro rápido con cámara** (sección **Cargar**, paso 2):
+  - La cámara queda abierta en modo continuo. Si el código ya existe, se pide la cantidad que llega y el costo (propuesto con el de la última compra) y se suma al stock.
+  - Si el código no existe, formulario mínimo: nombre, precio de venta, **costo de compra (obligatorio, se usa para la ganancia)** y cantidad. Al guardar vuelve a la cámara.
+  - "Producto sin código": la app le genera un código de barras propio (EAN-13 interno con prefijo 20).
+  - Cada carga es una compra que crea un lote, en exhibición o almacén según se elija arriba (los productos que se venden del almacén entran siempre al almacén).
+  - También funciona con lector USB/Bluetooth o escribiendo el código.
+  - El escaneo con cámara (CameraX + ML Kit, sin internet) vive en el módulo `:core:scanner` para reutilizarlo en Vender.
+
 - **Almacén, exhibición y seguimiento por lote** (pedido de David tras la beta 1; ver [docs/DISENO-LOTES.md](docs/DISENO-LOTES.md)):
   - Cada entrada es un lote con **fecha de entrega** editable y llega al almacén (o directo a exhibición si se marca).
   - **Traslados** entre almacén y exhibición, del lote más antiguo primero; no cambian el stock total y se corrigen con el traslado contrario.

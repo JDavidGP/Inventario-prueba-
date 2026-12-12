@@ -94,6 +94,19 @@ class InventoryDatabaseTest {
     }
 
     @Test
+    fun detectsFirstSaleAndRenamesSelfDevice() = runTest {
+        seedCatalog()
+        db.movementDao().insertWithStock(testMovement(1, 10_000), ProductStockEntity("p-1", 10_000, 1_000, 1))
+        assertFalse(db.movementDao().hasSales())
+        db.movementDao().insertWithStock(testMovement(2, -1_000), ProductStockEntity("p-1", 9_000, 1_000, 2))
+        assertTrue(db.movementDao().hasSales())
+
+        db.businessDao().renameSelf("Caja 2")
+        assertEquals("Caja 2", db.businessDao().selfDevice()?.name)
+        assertEquals("A", db.businessDao().selfDevice()?.letter)
+    }
+
+    @Test
     fun rejectsDuplicateDeviceSequence() = runTest {
         seedCatalog()
         db.movementDao().insert(testMovement(1, 10_000))

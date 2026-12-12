@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scan_hint">Apunta al código de barras</string>
+    <string name="scan_permission_needed">Para escanear con la cámara hace falta tu permiso.</string>
+    <string name="scan_permission_denied">Sin permiso de cámara. Puedes darlo aquí o en los ajustes de Android, o escribir el código a mano.</string>
+    <string name="scan_permission_allow">Permitir cámara</string>
+</resources>
